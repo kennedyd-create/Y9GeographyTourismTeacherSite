@@ -346,7 +346,7 @@
               font-size:clamp(.9rem,1.7vw,1.45rem); color:#fff; border-radius:.6rem; padding:.5em .9em; margin-bottom:1.1rem; }
     .s-band .ico { font-size:1.35em; line-height:1; }
     .s-band .sub { font-weight:600; text-transform:none; letter-spacing:0; opacity:.92; font-size:.78em; margin-left:auto; }
-    .s-band.book  { background:#15803d; } .s-band.sheet { background:#c2410c; } .s-band.site { background:#1d4ed8; }
+    .s-band.book  { background:#15803d; } .s-band.sheet, .s-band.sheetbook { background:#c2410c; } .s-band.site { background:#1d4ed8; }
     .s-band.watch { background:#7e22ce; } .s-band.talk  { background:#475569; }
     .slide.sm-book  { outline:.55rem solid #16a34a; outline-offset:-.55rem; }
     .slide.sm-sheet { outline:.55rem solid #ea580c; outline-offset:-.55rem; }
@@ -357,6 +357,8 @@
               color:#fff; border-radius:.35rem; padding:.18em .5em; margin-right:.55em; vertical-align:.18em; white-space:nowrap; }
     .s-pill.book { background:#15803d; } .s-pill.sheet { background:#c2410c; } .s-pill.site { background:#1d4ed8; }
     .s-pill.watch { background:#7e22ce; } .s-pill.talk { background:#475569; }
+    .s-pill.s-pill2 { display:inline-flex; flex-direction:column; justify-content:center; font-size:.45em; line-height:1.05; padding:.2em .6em; vertical-align:.1em; text-align:left; }
+    #deck-modes .dm.two { font-size:.5rem; line-height:1.05; padding:.12rem .45rem; text-align:center; }
     .s-where { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.8rem,1.8vw,1.6rem); }
     .s-where .wc { border:3px solid; border-radius:.8rem; padding:clamp(.8rem,1.6vw,1.4rem); }
     .s-where .wc h3 { font-weight:900; text-transform:uppercase; letter-spacing:.06em; font-size:clamp(.85rem,1.5vw,1.3rem); margin-bottom:.6rem; }
@@ -1021,7 +1023,7 @@
             <div class="border-2 border-white/20 rounded-full px-3 py-1 inline-block bg-white/10 backdrop-blur shadow-sm">
                 <span id="brand-kicker" class="font-bold text-xs tracking-widest text-whs-light uppercase"></span>
             </div>
-            <span id="version-badge" class="text-[10px] font-mono px-2 py-1 rounded-full bg-white/10 border border-white/20 text-blue-200">v2.5 · teacher</span>
+            <span id="version-badge" class="text-[10px] font-mono px-2 py-1 rounded-full bg-white/10 border border-white/20 text-blue-200">v2.6 · teacher</span>
             <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 transition border border-white/20 shadow-sm no-print" aria-label="Toggle dark mode">
                 <svg class="w-4 h-4 hidden dark:block text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                 <svg class="w-4 h-4 block dark:hidden text-whs-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
@@ -1414,7 +1416,6 @@ var SITE = {
     fileStem: 'WHS-Tourism',
 
     /* the small plate at the right of the banner. Delete it for none. */
-    badge: { label:'International arrivals', value:'1.52 bn', note:'worldwide, 2025' },
 
     /* localStorage namespace */
     ns: 'whs_y9tour2'
@@ -2756,16 +2757,19 @@ function injectBookSlides(){
 var WORK_MODE = {
     book:  { ico:'📓', label:'Exercise book', short:'Book',      sub:'Write this in your book',        hex:'15803D' },
     sheet: { ico:'📄', label:'Worksheet',     short:'Worksheet', sub:'On the paper worksheet',         hex:'C2410C' },
+    sheetbook: { ico:'📄', label:'Worksheet/In Book', short:'Worksheet/In Book', sub:'Your choice', hex:'C2410C' },
     site:  { ico:'💻', label:'On devices',    short:'Devices',   sub:'On your own device',              hex:'1D4ED8' },
     watch: { ico:'📺', label:'Watch',         short:'Watch',     sub:'Video — eyes on the screen',     hex:'7E22CE' },
     talk:  { ico:'🗣️', label:'Whole class', short:'Class', sub:'Together, on the projector',     hex:'475569' }
 };
 /* "book: Copy the notes" → { m:'book', t:'Copy the notes' } */
 function modeSplit(x){
-    var m = /^\s*(book|sheet|site|watch|talk)\s*:\s*/i.exec(String(x));
+    var m = /^\s*(book|sheetbook|sheet|site|watch|talk)\s*:\s*/i.exec(String(x));
     return m ? { m:m[1].toLowerCase(), t:String(x).slice(m[0].length) } : { m:null, t:String(x) };
 }
-function modePill(m){ var w = WORK_MODE[m]; return w ? '<span class="s-pill ' + m + '">' + w.ico + ' ' + w.short + '</span>' : ''; }
+function bookOK(n){ return (UNIT.bookOk || []).indexOf(+n) > -1; }
+function sheetName(n, two){ return bookOK(n) ? (two ? 'Worksheet/<br>In Book' : 'Worksheet/In Book') : 'Worksheet'; }
+function modePill(m){ if (m === 'sheetbook') return '<span class="s-pill sheet s-pill2"><span>📄 Worksheet/</span><span>In Book</span></span>'; var w = WORK_MODE[m]; return w ? '<span class="s-pill ' + m + '">' + w.ico + ' ' + w.short + '</span>' : ''; }
 function modeBand(m, sub){
     var w = WORK_MODE[m]; if (!w) return '';
     return '<div class="s-band ' + m + '"><span class="ico">' + w.ico + '</span><span>' + w.label + '</span><span class="sub">' + esc(sub || w.sub) + '</span></div>';
@@ -2778,7 +2782,7 @@ function slideModes(s){
     if (s.k === 'where') { var o = ['book','site']; if (hasWorksheet(s.ln)) o.splice(1,0,'sheet'); return o; }
     if (s.k === 'task') {
         var seen = [];
-        (s.body || []).forEach(function(x){ var m = modeSplit(x).m; if (m && seen.indexOf(m) < 0) seen.push(m); });
+        (s.body || []).forEach(function(x){ var m = modeSplit(x).m; if (m === 'sheetbook') m = 'sheet'; if (m && seen.indexOf(m) < 0) seen.push(m); });
         return seen;
     }
     return [];
@@ -2788,8 +2792,8 @@ function whereCardHTML(nums){
     if (!w) return '';
     var ws = WORKSHEETS[n];
     var sheetTile = ws
-        ? '<div class="where-tile sheet"><h4>📄 Worksheet</h4><p><strong>' + esc(ws.title) + '</strong></p>'
-            + '<p>Fill it in, then glue it into your book.</p>'
+        ? '<div class="where-tile sheet"><h4>📄 ' + sheetName(n) + '</h4><p><strong>' + esc(ws.title) + '</strong></p>'
+            + '<p>' + (bookOK(n) ? 'Fill it in and glue it into your book, or do the work straight into your book.' : 'Fill it in, then glue it into your book.') + '</p>'
             + '<button onclick="openWorksheetView(' + n + ')" class="deck-launch">📄 Open the worksheet</button></div>'
         : '<div class="where-tile sheet none"><h4>📄 Worksheet</h4><p>No worksheet this lesson.</p></div>';
     return '<div class="mt-5"><div class="text-[10px] font-mono uppercase tracking-widest text-slate-500 dark:text-slate-400 font-bold mb-2">Where the work goes</div>' + '<div class="where-grid">'
@@ -3500,10 +3504,10 @@ function slideHTMLBase(s){
     case 'sheet': {
         var ws = WORKSHEETS[s.ln] || { title:'', intro:'' };
         return '<div class="slide slide-light">'
-            + '<div class="s-kicker gold">Worksheet</div>'
+            + '<div class="s-kicker gold">' + sheetName(s.ln) + '</div>'
             + '<div class="s-booktitle">' + esc(ws.title) + '</div>'
             + '<p style="font-size:clamp(1rem,1.8vw,1.6rem);line-height:1.45;color:#0f172a">' + esc(ws.intro) + '</p>'
-            + '<p style="font-size:clamp(.9rem,1.4vw,1.2rem);color:#475569;margin-top:1.2rem">Glue it into your book when you have finished it.</p>'
+            + '<p style="font-size:clamp(.9rem,1.4vw,1.2rem);color:#475569;margin-top:1.2rem">' + (bookOK(s.ln) ? 'Glue it into your book when you have finished it — or work straight in your book from the slides.' : 'Glue it into your book when you have finished it.') + '</p>'
             + '</div>';
     }
     case 'copy': {
@@ -3540,7 +3544,7 @@ function slideHTML0(s){
             + '<div class="s-booktitle">' + esc(bookTitleFor(s.ln)) + '</div>'
             + '<div class="s-where">'
             +   '<div class="wc book"><h3>📓 Exercise book</h3><p>' + esc(w.act) + '</p><p style="margin-top:.5rem"><strong>+ ' + w.copy.length + ' notes to copy</strong></p></div>'
-            +   (ws ? '<div class="wc sheet"><h3>📄 Worksheet</h3><p><strong>' + esc(ws.title) + '</strong></p><p style="margin-top:.4rem">Fill it in, then glue it into your book.</p></div>'
+            +   (ws ? '<div class="wc sheet"><h3>📄 ' + sheetName(s.ln) + '</h3><p><strong>' + esc(ws.title) + '</strong></p><p style="margin-top:.4rem">' + (bookOK(s.ln) ? 'Fill it in and glue it into your book, or do the work straight into your book.' : 'Fill it in, then glue it into your book.') + '</p></div>'
                     : '<div class="wc sheet none"><h3>📄 Worksheet</h3><p>No worksheet today.</p></div>')
             +   '<div class="wc site"><h3>💻 On devices</h3><ul>' + (w.on || []).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
             + '</div></div>';
@@ -3561,6 +3565,7 @@ function slideHTML0(s){
     }
     var html = slideHTMLBase(t);
     var mode = { book:'book', copy:'book', sheet:'sheet', 'do':'site' }[s.k];
+    if (mode === 'sheet' && bookOK(s.ln)) mode = 'sheetbook';
     if (mode) {
         var sub = s.k === 'copy' ? 'Copy these into your book, word for word' : s.k === 'book' ? 'Rule off, date, title' : null;
         html = html.replace(/^<div class="slide ([^"]*)">/, function(_, c){ return '<div class="slide ' + c + ' sm-' + mode + '">' + modeBand(mode, sub); });
@@ -3573,7 +3578,8 @@ function renderDeckModes(s){
     var on = slideModes(s);
     el.innerHTML = ['book','sheet','site','watch'].map(function(m){
         var w = WORK_MODE[m];
-        return '<span class="dm ' + m + (on.indexOf(m) > -1 ? ' on' : '') + '">' + w.ico + ' ' + w.short + '</span>';
+        var two = m === 'sheet' && bookOK(DECK.n);
+        return '<span class="dm ' + m + (two ? ' two' : '') + (on.indexOf(m) > -1 ? ' on' : '') + '">' + (two ? 'Worksheet/<br>In Book' : w.ico + ' ' + w.short) + '</span>';
     }).join('');
 }
 
@@ -3696,11 +3702,11 @@ function pptxAddSlideBase(pptx, n, s){
         });
     } else if (s.k === 'sheet') {
         var wss = WORKSHEETS[s.ln] || { title:'', intro:'' };
-        sl.addText('WORKSHEET', { x:0.55, y:0.45, w:8.9, h:0.32, fontSize:13, color:PPT.goldink, bold:true, charSpacing:2, fontFace:'Consolas' });
+        sl.addText(bookOK(s.ln) ? 'WORKSHEET/IN BOOK' : 'WORKSHEET', { x:0.55, y:0.45, w:8.9, h:0.32, fontSize:13, color:PPT.goldink, bold:true, charSpacing:2, fontFace:'Consolas' });
         sl.addText(wss.title, { x:0.55, y:0.85, w:8.9, h:0.7, fontSize:26, bold:true, color:PPT.navy, fontFace:'Calibri Light', valign:'top', fit:'shrink' });
         sl.addShape(pptx.ShapeType.rect, { x:0.55, y:1.6, w:1.1, h:0.05, fill:{ color:PPT.gold } });
         sl.addText(wss.intro, { x:0.55, y:1.85, w:8.9, h:2.2, fontSize:16, color:PPT.ink, fontFace:'Calibri', lineSpacingMultiple:1.3, valign:'top', fit:'shrink' });
-        sl.addText('Glue it into your book when you have finished it.', { x:0.55, y:4.25, w:8.9, h:0.4, fontSize:12, color:PPT.mute, fontFace:'Calibri', italic:true });
+        sl.addText(bookOK(s.ln) ? 'Glue it into your book when you have finished it — or work straight in your book from the slides.' : 'Glue it into your book when you have finished it.', { x:0.55, y:4.25, w:8.9, h:0.4, fontSize:12, color:PPT.mute, fontFace:'Calibri', italic:true });
     } else if (s.k === 'copy') {
         var cp = (BOOKWORK[s.ln] || { copy:[] }).copy;
         sl.addText('COPY THESE NOTES INTO YOUR BOOK', { x:0.55, y:0.45, w:8.9, h:0.32, fontSize:13, color:PPT.goldink, bold:true, charSpacing:2, fontFace:'Consolas' });
@@ -3729,10 +3735,11 @@ function pptxBand(pptx, sl, m, sub){
     sl.addShape(pptx.ShapeType.rect, { x:0, y:0.34, w:0.12, h:5.08, fill:{ color:w.hex } });
     sl.addShape(pptx.ShapeType.rect, { x:9.88, y:0.34, w:0.12, h:5.08, fill:{ color:w.hex } });
 }
+var PPT_N = 0;
 function pptxLegend(pptx, sl, on){
     ['book','sheet','site','watch'].forEach(function(m, i){
-        var w = WORK_MODE[m], lit = on.indexOf(m) > -1;
-        sl.addText(w.short.toUpperCase(), { x:6.1 + i*0.95, y:5.08, w:0.88, h:0.26, fontSize:8, bold:true, align:'center', fontFace:'Calibri',
+        var w = WORK_MODE[m], lit = on.indexOf(m) > -1, two = m === 'sheet' && bookOK(PPT_N);
+        sl.addText(two ? 'WORKSHEET/\nIN BOOK' : w.short.toUpperCase(), { x:6.1 + i*0.95, y:5.08, w:0.88, h:0.26, fontSize: two ? 6 : 8, lineSpacingMultiple: two ? 0.85 : 1, valign:'middle', margin:0, bold:true, align:'center', fontFace:'Calibri',
             color: lit ? 'FFFFFF' : '94A3B8', fill:{ color: lit ? w.hex : 'F1F5F9' } });
     });
 }
@@ -3759,14 +3766,14 @@ function pptxAddSlide0(pptx, n, s){
         sl.addText(bookTitleFor(s.ln), { x:0.55, y:0.7, w:8.9, h:0.55, fontSize:22, bold:true, color:PPT.navy, fontFace:'Calibri Light', fit:'shrink' });
         var cols = [
             ['book', 'EXERCISE BOOK', [bw.act, '+ ' + bw.copy.length + ' notes to copy'], true],
-            ['sheet', 'WORKSHEET', ws ? [ws.title, 'Fill it in, then glue it into your book.'] : ['No worksheet today.'], !!ws],
+            ['sheet', bookOK(s.ln) ? 'WORKSHEET/\nIN BOOK' : 'WORKSHEET', ws ? [ws.title, bookOK(s.ln) ? 'Fill it in and glue it into your book, or do the work straight into your book.' : 'Fill it in, then glue it into your book.'] : ['No worksheet today.'], !!ws],
             ['site', 'ON DEVICES', bw.on, true]
         ];
         cols.forEach(function(c, i){
             var w = WORK_MODE[c[0]]; x = 0.55 + i * 3.02;
             sl.addShape(pptx.ShapeType.rect, { x:x, y:1.4, w:2.86, h:3.45, fill:{ color: c[3] ? 'FFFFFF' : 'F8FAFC' }, line:{ color: c[3] ? w.hex : 'CBD5E1', width:3, dashType: c[3] ? 'solid' : 'dash' } });
             sl.addShape(pptx.ShapeType.rect, { x:x, y:1.4, w:2.86, h:0.42, fill:{ color: c[3] ? w.hex : 'CBD5E1' } });
-            sl.addText(c[1], { x:x+0.12, y:1.43, w:2.62, h:0.36, fontSize:13, bold:true, color:'FFFFFF', fontFace:'Calibri' });
+            sl.addText(c[1], { x:x+0.12, y:1.43, w:2.62, h:0.36, fontSize: /\n/.test(c[1]) ? 9.5 : 13, lineSpacingMultiple: /\n/.test(c[1]) ? 0.9 : 1, valign:'middle', bold:true, color:'FFFFFF', fontFace:'Calibri' });
             sl.addText(c[2].map(function(t){ return { text:String(t), options:{ bullet: c[0]==='site' ? { code:'25A1' } : false, breakLine:true } }; }),
                 { x:x+0.14, y:1.92, w:2.58, h:2.85, fontSize:12, color:PPT.ink, fontFace:'Calibri', valign:'top', fit:'shrink', lineSpacingMultiple:1.15 });
         });
@@ -3801,24 +3808,28 @@ function pptxAddSlide0(pptx, n, s){
         var tdup = sameLabel(s.h, 'Your task');
         if (!tdup) sl.addText(s.h, { x:0.6, y:0.82, w:8.8, h:0.7, fontSize:26, bold:true, color:PPT.navy, fontFace:'Calibri Light', valign:'top', fit:'shrink' });
         var runs = [];
+        /* fixed font size that fits the box (PowerPoint does not always apply shrink-on-open) */
+        var tH = (tdup ? 3.9 : 3.3) - 0.15, tW = 8.6, tLines = (s.body || []).map(function(t, i){ var p = modeSplit(t), w = WORK_MODE[p.m]; return (i+1) + '.  ' + (w ? ' ' + w.short.toUpperCase() + '   ' : '') + p.t.replace(/<[^>]+>/g,''); });
+        var TSZ = [17,16,15,14,13,12].filter(function(z){ var cpl = tW * 72 / (z * 0.5); return tLines.reduce(function(a, l){ return a + Math.max(1, Math.ceil(l.length / cpl)); }, 0) * z * 1.35 / 72 <= tH; })[0] || 12, tSc = TSZ / 17;
         (s.body || []).forEach(function(t, i){
             var p = modeSplit(t), w = WORK_MODE[p.m];
             runs.push({ text:(i+1) + '.  ', options:{ bold:true, color:PPT.goldink } });
-            if (w) runs.push({ text:' ' + w.short.toUpperCase() + ' ', options:{ bold:true, color:'FFFFFF', highlight:w.hex, fontSize:12 } });
+            if (w) runs.push({ text:' ' + w.short.toUpperCase() + ' ', options:{ bold:true, color:'FFFFFF', highlight:w.hex, fontSize: Math.round((p.m === 'sheetbook' ? 9 : 12) * tSc * 2) / 2 } });
             runs.push({ text:(w ? '  ' : '') + p.t.replace(/<[^>]+>/g,''), options:{ breakLine:true } });
         });
-        sl.addText(runs, { x:0.6, y:tdup ? 1.0 : 1.62, w:8.8, h:tdup ? 3.9 : 3.3, fontSize:17, color:PPT.ink, fontFace:'Calibri', lineSpacingMultiple:1.35, valign:'top', fit:'shrink' });
+        sl.addText(runs, { x:0.6, y:tdup ? 1.0 : 1.62, w:8.8, h:tdup ? 3.9 : 3.3, fontSize:TSZ, color:PPT.ink, fontFace:'Calibri', lineSpacingMultiple:1.35, valign:'top', fit:'shrink' });
         pptxLegend(pptx, sl, slideModes(s));
         return sl;
     }
     sl = pptxAddSlideBase(pptx, n, s);
     var mode = { book:'book', copy:'book', sheet:'sheet', 'do':'site' }[s.k];
-    if (mode) { pptxBand(pptx, sl, mode, s.k === 'copy' ? 'Copy these into your book' : WORK_MODE[mode].sub); pptxLegend(pptx, sl, [mode]); }
+    if (mode) { var bm = (mode === 'sheet' && bookOK(s.ln)) ? 'sheetbook' : mode; pptxBand(pptx, sl, bm, s.k === 'copy' ? 'Copy these into your book' : WORK_MODE[bm].sub); pptxLegend(pptx, sl, [mode]); }
     return sl;
 }
 
 function buildDeck(pptx, n){
     pptx.layout = 'LAYOUT_16x9';
+    PPT_N = n;
     (SLIDES[n] || []).forEach(function(s){ pptxAddSlide(pptx, n, s); });
 }
 
@@ -4498,9 +4509,9 @@ var UNIT = {
    "c": "Tourism fun starter – play \"find someone who…\" bingo icebreaker. ▸ On this site: Tourism fun starter (Resource 1): play “Find someone who…” bingo. In silence, students walk the room and find a different person for each square. The bingo is printed at the top of the Lesson 1 worksheet.",
    "i": "Explicitly teach the definitions of tourism, tourist, migrant, commuter. ▸ On this site: Explicitly teach the definitions of tourism, tourist, migrant and commuter, using the “Three tests” slide. Then add domestic and international tourism.",
    "w": "Classify examples of movement on the board. ▸ On this site: Classify examples of movement on the board: sort “Tourist, migrant or commuter?” together on the projector, with students calling the answers.",
-   "y": "Students complete the Important Definitions table in their books, then research 3 examples of domestic and international destinations on their devices. ▸ On this site: Students complete the Important Definitions table (Resource 2, worksheet Q1) and glue it into their books, then copy the notes. On devices they research three domestic and three international destinations and record them on the worksheet (Q2).",
+   "y": "Students complete the Important Definitions table in their books, then research 3 examples of domestic and international destinations on their devices. ▸ On this site: Students complete the Important Definitions table (Resource 2, worksheet Q1) and glue it into their books, then copy the notes. On devices they research three domestic and three international destinations and record them on the worksheet (Q2). ▸ Worksheet/In Book: students may do Q1 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Share answers and correct any misclassifications. ▸ On this site: Share answers and correct any misclassifications: “If someone travels daily to Auckland city for work, are they a tourist?” Exit ticket in books. Set the Week 1 homework (worksheet Q3, due Lesson 4).",
-   "site": "Lesson 1 tab. 🗣️ Whole class: Sort “Tourist, migrant or commuter?” together, then “Domestic or international?”. 📄 Worksheet: Q1 complete the Important Definitions table, with a diagram for each word. 📓 Book: Glue in the worksheet and copy the notes. 💻 Devices: Research three domestic and three international destinations. Record them in Q2 on the worksheet. 📄 Worksheet: Q3 is your homework, due Lesson 4.",
+   "site": "Lesson 1 tab. 🗣️ Whole class: Sort “Tourist, migrant or commuter?” together, then “Domestic or international?”. 📄 Worksheet/In Book: Q1 complete the Important Definitions table, with a diagram for each word. In your book: rule up three columns: Word, Definition, Diagram. 📓 Book: Glue in the worksheet and copy the notes. 💻 Devices: Research three domestic and three international destinations. Record them in Q2 on the worksheet. 📄 Worksheet: Q3 is your homework, due Lesson 4.",
    "res": "Timing: Book work first (25 min), then devices (35 min). Print the Lesson 1 worksheet, one per student — it carries the bingo (Resource 1), the Important Definitions table (Resource 2) and the Week 1 homework. Devices for the second half. Differentiation: visual cues for EAL learners (the icons on the slides); a partly filled definitions table is in the answer keys — print it for students who need it. Watch for: Misconception that anyone who travels is a tourist. Ask: \"If someone travels daily to Auckland city for work, are they a tourist?\""
   },
   {
@@ -4511,9 +4522,9 @@ var UNIT = {
    "c": "Brainstorm: Why did people travel 200 years ago? ▸ On this site: Brainstorm on the board: “Why did people travel 200 years ago — and how?”",
    "i": "Introduce the concept of early tourism (Pilgrimages and Spas) and the \"Grand Tour\". ▸ On this site: Introduce early tourism: pilgrimages and spas, and the Grand Tour. Use the “Tourism before aeroplanes” cards.",
    "w": "Read Resource 3 and complete the annotation tasks together. ▸ On this site: Read Resource 3 (History of tourism: Pilgrimages and Spas) together and complete the annotation tasks — the underlined phrases and the Seven Wonders.",
-   "y": "Play the Sentence Hunt slide game (Resource 3b). Then, read Resource 6 (The Grand Tour of NZ: Rotorua, Pink and White Terraces) and view Resource 6a (\"Tourism Moments\" slides on 1840s-1870s tourism). Complete the Do Now questions. ▸ On this site: On devices: play the Sentence Hunt slide game (Resource 3b), then read Resource 6 (The Grand Tour of NZ) and view Resource 6a (“Tourism Moments” slides on the 1840s–1870s) and complete its Do Now. Then book work: the worksheet (Q1–3) and the Venn diagram comparing Lourdes, Bath and the Japanese onsen.",
+   "y": "Play the Sentence Hunt slide game (Resource 3b). Then, read Resource 6 (The Grand Tour of NZ: Rotorua, Pink and White Terraces) and view Resource 6a (\"Tourism Moments\" slides on 1840s-1870s tourism). Complete the Do Now questions. ▸ On this site: On devices: play the Sentence Hunt slide game (Resource 3b), then read Resource 6 (The Grand Tour of NZ) and view Resource 6a (“Tourism Moments” slides on the 1840s–1870s) and complete its Do Now. Then book work: the worksheet (Q1–3) and the Venn diagram comparing Lourdes, Bath and the Japanese onsen. ▸ Worksheet/In Book: students may do Q1, Q2 and Q3 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Watch the NZ On Screen video and discuss. ▸ On this site: Watch the Tarawera video and the first 7 min 17 s of “Making New Zealand: Tourism” (NZ On Screen), and discuss: how did tourists reach the Pink and White Terraces? Exit ticket in books.",
-   "site": "Lesson 2 tab. 🗣️ Whole class: Read Resource 3 together and complete the annotation tasks. 💻 Devices: Play the Sentence Hunt slide game (Resource 3b). 💻 Devices: Read Resource 6 (The Grand Tour of NZ) and the Tourism Moments slides (Resource 6a). Do the Do Now. 📄 Worksheet: Q1 early tourism. Q2 the three stops on the Grand Tour. Q3 think about it. 📓 Book: Draw a Venn diagram comparing Lourdes, Bath and the onsen — use “Three spa and pilgrimage places”. Copy the notes. 📺 Watch: The eruption of Mt Tarawera - Roadside Stories, then the first 7 min 17 s of Making New Zealand: Tourism (NZ On Screen). 🗣️ Whole class: Put the events in order with “Put tourism history in order”.",
+   "site": "Lesson 2 tab. 🗣️ Whole class: Read Resource 3 together and complete the annotation tasks. 💻 Devices: Play the Sentence Hunt slide game (Resource 3b). 💻 Devices: Read Resource 6 (The Grand Tour of NZ) and the Tourism Moments slides (Resource 6a). Do the Do Now. 📄 Worksheet/In Book: Q1 early tourism. Q2 the three stops on the Grand Tour. Q3 think about it. In your book: write Q1, Q2 and Q3 as headings and answer under each. 📓 Book: Draw a Venn diagram comparing Lourdes, Bath and the onsen — use “Three spa and pilgrimage places”. Copy the notes. 📺 Watch: The eruption of Mt Tarawera - Roadside Stories, then the first 7 min 17 s of Making New Zealand: Tourism (NZ On Screen). 🗣️ Whole class: Put the events in order with “Put tourism history in order”.",
    "res": "Timing: Devices first (30 min), then book work (30 min). Print Resource 3 (with the 3a answer key for you) and the Lesson 2 worksheet, one per student. Have Resource 3b (Sentence Hunt) and Resource 6a (Tourism Moments slides) shared to students’ devices. Queue the NZ On Screen episode — it may need you to sign in. Differentiation: a simplified version of Resource 6 is the reading on the worksheet; extension: Q3(d) on the economic impact of the terraces. Watch for: Misconception that tourism only started with airplanes. Ask: \"How did tourists reach the Pink and White Terraces?\""
   },
   {
@@ -4524,9 +4535,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 1): What is the difference between a domestic and international tourist? ▸ On this site: Retrieval (Lesson 1): what is the difference between a domestic and an international tourist?",
    "i": "Introduce the core attractions of NZ. Model how a basic flow map works using arrows of different thicknesses. ▸ On this site: Introduce New Zealand’s core attractions, using the “Eight reasons” slide. Model how a flow map works with arrows of different thicknesses.",
    "w": "Read Resource 4 (Why do international tourists visit NZ). Highlight key pull factors. ▸ On this site: Read Resource 4 (Why do international tourists visit NZ) together and highlight the key pull factors. Do Activity A together using “Match the reason to the example”.",
-   "y": "Students write a summary paragraph of NZ's main attractions. Look at Resource 5a (blank tourism flow map) to prepare for the next lesson. ▸ On this site: Students write a summary paragraph of New Zealand’s main attractions in their books, then draw the bar graph (worksheet Q1, Resource 4 Activity C) and look at the blank flow map (worksheet Q2, Resource 5a) to prepare for the next lesson.",
+   "y": "Students write a summary paragraph of NZ's main attractions. Look at Resource 5a (blank tourism flow map) to prepare for the next lesson. ▸ On this site: Students write a summary paragraph of New Zealand’s main attractions in their books, then draw the bar graph (worksheet Q1, Resource 4 Activity C) and look at the blank flow map (worksheet Q2, Resource 5a) to prepare for the next lesson. ▸ Worksheet/In Book: students may do Q1 and Q3 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Pair share the summary paragraphs. ▸ On this site: Pair-share the summary paragraphs. Exit ticket in books.",
-   "site": "Lesson 3 tab. 🗣️ Whole class: Read Resource 4 together and highlight the key pull factors. Then match the examples with “Match the reason to the example”. 📓 Book: Write a summary paragraph of New Zealand’s main attractions. Copy the notes. 📄 Worksheet: Q1 draw the bar graph. Q2 label the blank flow map. Q3 what a thicker arrow means. 🗣️ Whole class: Check your graph against “Why visitors came, 2025”, then do “Flow map check” together. 📺 Watch: Come and find your 100% Pure New Zealand — Tourism New Zealand, about 2 min.",
+   "site": "Lesson 3 tab. 🗣️ Whole class: Read Resource 4 together and highlight the key pull factors. Then match the examples with “Match the reason to the example”. 📓 Book: Write a summary paragraph of New Zealand’s main attractions. Copy the notes. 📄 Worksheet/In Book: Q1 draw the bar graph. Q3 what a thicker arrow means. In your book: rule two axes (0–60%) and draw four bars. 📄 Worksheet: Q2 label the blank flow map. 🗣️ Whole class: Check your graph against “Why visitors came, 2025”, then do “Flow map check” together. 📺 Watch: Come and find your 100% Pure New Zealand — Tourism New Zealand, about 2 min.",
    "res": "Timing: Book work all lesson. Print Resource 4 and the Lesson 3 worksheet, one per student. Highlighters. Rulers and coloured pencils. No devices this lesson. Differentiation: sentence starters for the summary paragraph are on the slide and on the worksheet; scaffold the highlighting by giving one colour per reason. Watch for: Misconception that flow maps only show direction, not quantity. Ask: \"What does a thicker arrow on a flow map mean?\""
   },
   {
@@ -4537,9 +4548,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 2): Name one location on the 19th-century 'Grand Tour' of NZ. ▸ On this site: Retrieval (Lesson 2): name one place on the 19th-century Grand Tour of New Zealand. Collect the Week 1 homework.",
    "i": "Explicit numeracy teaching: demonstrate how to read the spreadsheet (Resource 5) and explain how proportional symbols represent large numerical values (e.g. 1,000,000 vs 100,000). ▸ On this site: Explicit numeracy (Explicit Numeracy Lesson 1): read the spreadsheet (Resource 5) and explain how proportional symbols show large numbers — 1,000,000 against 100,000. Work through “Reading big numbers” on the board.",
    "w": "Log into ArcGIS and locate the base map following Resource 5d/5e instructions. ▸ On this site: Log into ArcGIS Online together and find the base map, following Resource 5d/5e.",
-   "y": "Students use the spreadsheet data (Resource 5) to create a proportional symbol map in ArcGIS, then answer the pattern questions on the worksheet. ▸ On this site: Students use the spreadsheet (Resource 5) to make a proportional symbol map in ArcGIS, then answer the pattern questions on the worksheet (Q2–3). The numeracy table (Q1) is done first, on paper.",
+   "y": "Students use the spreadsheet data (Resource 5) to create a proportional symbol map in ArcGIS, then answer the pattern questions on the worksheet. ▸ On this site: Students use the spreadsheet (Resource 5) to make a proportional symbol map in ArcGIS, then answer the pattern questions on the worksheet (Q2–3). The numeracy table (Q1) is done first, on paper. ▸ Worksheet/In Book: students may do Q1, Q2 and Q3 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Discuss the main source countries for NZ tourism based on the maps. ▸ On this site: Discuss the main source countries for New Zealand tourism, using “Top ten countries”: which continent has the largest circles? Exit ticket in books. Set the Week 2 homework.",
-   "site": "Lesson 4 tab. 🗣️ Whole class: Work through “Reading big numbers” together. 📄 Worksheet: Q1 read, round and size six countries from the spreadsheet. 💻 Devices: Log in to ArcGIS Online and build your proportional symbol map, following Resource 5d/5e. 📄 Worksheet: Q2 describe the pattern. Q3 your top three countries. 🗣️ Whole class: Compare your map with “Top ten countries”. 📓 Book: Copy the notes, then write three sentences describing the pattern on your map. 📺 Watch: Custom Graduated Symbols In ArcGIS Pro and ArcGIS Online — John Nelson Maps (optional, if students get stuck on the key).",
+   "site": "Lesson 4 tab. 🗣️ Whole class: Work through “Reading big numbers” together. 📄 Worksheet/In Book: Q1 read, round and size six countries from the spreadsheet. In your book: rule up four columns: Country, Visitors, Rounded, Circle size. 💻 Devices: Log in to ArcGIS Online and build your proportional symbol map, following Resource 5d/5e. 📄 Worksheet/In Book: Q2 describe the pattern. Q3 your top three countries. 🗣️ Whole class: Compare your map with “Top ten countries”. 📓 Book: Copy the notes, then write three sentences describing the pattern on your map. 📺 Watch: Custom Graduated Symbols In ArcGIS Pro and ArcGIS Online — John Nelson Maps (optional, if students get stuck on the key).",
    "res": "Timing: Devices all lesson (ArcGIS). Devices with ArcGIS Online logins. Share Resource 5 (Tourist data to Aotearoa NZ 2025 spreadsheet, saved as CSV) and Resource 5d/5e (the ArcGIS worksheet) with students. Print the Lesson 4 worksheet, one per student. Differentiation: have a pre-loaded ArcGIS map with one layer done; chunk the data reading with the Q1 table. Watch for: Misconception that all countries send the same number of tourists. Ask: \"Which continent has the largest circle on your map?\""
   },
   {
@@ -4550,9 +4561,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 3): Name two natural features tourists come to NZ to see. ▸ On this site: Retrieval (Lesson 3): name two natural features tourists come to New Zealand to see.",
    "i": "[WAIHEKE CONTEXT] Introduce how tourism impacts Waiheke Island (summer population boom, strain on water supply, ferries, and housing/rentals). ▸ On this site: Waiheke context: introduce how tourism affects the island — the summer population boom, strain on water supply, ferries and housing. Use “The same pressures, on our island” and the island figures on the slides.",
    "w": "Look at local photos (from teacher's folder) of busy summer periods on the island and discuss the visual evidence of pressure. ▸ On this site: Look at local photos (from your folder) of busy summer periods on the island and discuss the visual evidence of pressure. Students note what they see on the worksheet (Q1). Then sort “Good for Waiheke or a pressure?” together.",
-   "y": "Students write a short local case study in their books outlining two positive impacts (e.g., jobs at vineyards) and two negative impacts (e.g., ferry queues) of tourism on Waiheke. Then, use devices to look up local news articles about Waiheke tourism. ▸ On this site: Students write a short local case study in their books: two positive impacts (for example, jobs at vineyards) and two negative impacts (for example, ferry queues). Then, on devices, they look up local news about Waiheke tourism and log two articles (worksheet Q2).",
+   "y": "Students write a short local case study in their books outlining two positive impacts (e.g., jobs at vineyards) and two negative impacts (e.g., ferry queues) of tourism on Waiheke. Then, use devices to look up local news articles about Waiheke tourism. ▸ On this site: Students write a short local case study in their books: two positive impacts (for example, jobs at vineyards) and two negative impacts (for example, ferry queues). Then, on devices, they look up local news about Waiheke tourism and log two articles (worksheet Q2). ▸ Worksheet/In Book: students may do Q1 and Q3 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Share one negative impact and one possible local solution. ▸ On this site: Share one negative impact and one possible local solution (worksheet Q3). Exit ticket in books.",
-   "site": "Lesson 5 tab. 📄 Worksheet: Q1 photo evidence, as your teacher shows the photos. 🗣️ Whole class: Sort “Good for Waiheke or a pressure?” together. 📓 Book: Copy the notes. Write your case study: two positive and two negative impacts, each with an example. 💻 Devices: Find two local news articles about Waiheke tourism. Log them in Q2. 📄 Worksheet: Q3 one negative impact and a local solution. 📺 Watch: Housing crisis on Waiheke Island leaves workers camping at local parks — 1News.",
+   "site": "Lesson 5 tab. 📄 Worksheet/In Book: Q1 photo evidence, as your teacher shows the photos. In your book: rule up three columns: Photo, What I can see, Pressure or benefit. 🗣️ Whole class: Sort “Good for Waiheke or a pressure?” together. 📓 Book: Copy the notes. Write your case study: two positive and two negative impacts, each with an example. 💻 Devices: Find two local news articles about Waiheke tourism. Log them in Q2. 📄 Worksheet/In Book: Q3 one negative impact and a local solution. 📺 Watch: Housing crisis on Waiheke Island leaves workers camping at local parks — 1News.",
    "res": "Timing: Book work first (25 min), then devices (35 min). Your folder of Waiheke tourism photos — busy summer scenes (Matiatia wharf, Oneroa, ferry queues, vineyards). Print the Lesson 5 worksheet, one per student. Devices for the second half: Gulf News (search “tourism”). Differentiation: the sorter comes before the writing; the worksheet has a case-study frame for students who need it. Watch for: Misconception that tourism is 100% bad for the island. Ask: \"Who on Waiheke relies on tourists for their income?\""
   },
   {
@@ -4563,9 +4574,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 4): What does a large circle on a proportional symbol map mean? ▸ On this site: Retrieval (Lesson 4): what does a large circle on a proportional symbol map mean?",
    "i": "Introduce the SEE framework (Social/Cultural, Economic, Environmental). ▸ On this site: Introduce the SEE framework: Social and cultural, Economic, Environmental. Use the “SEE” slide.",
    "w": "View Resource 7a (slideshow of 17 images). As a class, discuss the first 3 images and fill in the response table (people, economic, environment). ▸ On this site: Show Resource 7a (the slideshow of 17 images). As a class, discuss the first three images and fill in the response table (Resource 7: impact on people, economic impact, impact on the environment).",
-   "y": "Students complete the table for the remaining images on their devices. Then, move to bookwork: complete Resource 7b (card sort of positive/negative impacts into categories). ▸ On this site: On devices, students complete the table for the remaining images (Resource 7a and 7). Then book work: the Resource 7b card sort of positive and negative impacts, colour-coded by category with a key, glued into the book. Run “Social, economic or environmental?” together to check the categories.",
+   "y": "Students complete the table for the remaining images on their devices. Then, move to bookwork: complete Resource 7b (card sort of positive/negative impacts into categories). ▸ On this site: On devices, students complete the table for the remaining images (Resource 7a and 7). Then book work: the Resource 7b card sort of positive and negative impacts, colour-coded by category with a key, glued into the book. Run “Social, economic or environmental?” together to check the categories. ▸ Worksheet/In Book: students may do Q1 and Q2 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Review the card sort answers. Introduce the homework task (3 paragraphs). ▸ On this site: Review the card-sort answers. Introduce the homework (Week 3): three paragraphs — economic, social and environmental — using the planner on the worksheet. Exit ticket in books.",
-   "site": "Lesson 6 tab. 💻 Devices: Resource 7a — complete the response table (Resource 7) for images 4 to 17. 🗣️ Whole class: Check the categories with “Social, economic or environmental?”, then “Positive or negative?”. 📓 Book: The Resource 7b card sort: colour-code, group, glue in with a key. Copy the notes. 📄 Worksheet: Q1 council summary: two problems and solutions. Q2 plan your homework paragraphs. 📺 Watch: Overtourism: Locals priced out, shut out, moved out — DW News.",
+   "site": "Lesson 6 tab. 💻 Devices: Resource 7a — complete the response table (Resource 7) for images 4 to 17. 🗣️ Whole class: Check the categories with “Social, economic or environmental?”, then “Positive or negative?”. 📓 Book: The Resource 7b card sort: colour-code, group, glue in with a key. Copy the notes. 📄 Worksheet/In Book: Q1 council summary: two problems and solutions. Q2 plan your homework paragraphs. In your book: for Q1 rule up two columns (Problem 1, Problem 2); for Q2 draw a 3 × 3 grid: Economic, Social, Environmental across; Impact, Example, Why down. 📺 Watch: Overtourism: Locals priced out, shut out, moved out — DW News.",
    "res": "Timing: Devices first (30 min), then book work (30 min). Resource 7a (slideshow of 17 images) shared to students’ devices, and on the projector. Print Resource 7 (response table) and Resource 7b (Tourism Issues card sort) — or have Resource 7 open on devices. Print the Lesson 6 worksheet (the council summary and homework planner), one per student. Scissors, glue, coloured pencils. Differentiation: reduce the number of images; give category headings for the card sort. Watch for: Misconception that environmental impacts are only negative. Ask: \"Can tourism money be used to protect a forest?\""
   },
   {
@@ -4576,9 +4587,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 5): Name one strain tourism places on Waiheke Island's infrastructure. ▸ On this site: Retrieval (Lesson 5): name one strain tourism puts on Waiheke Island’s infrastructure. Collect the Week 2 homework.",
    "i": "Explicit literacy teaching using Writer's Toolbox focusing on editing and revising paragraphs. Introduce Queenstown's 2023 \"Travel to a Thriving Future\" plan. ▸ On this site: Explicit literacy (Explicit Literacy Lesson 1, Writer’s Toolbox): editing and revising paragraphs. Model the four steps with “Lots of people make the roads busy”. Then introduce Queenstown’s 2023 “Travel to a Thriving Future” plan.",
    "w": "Read Resource 8 (Queenstown carbon-zero plan, housing, transport) and identify the management strategies. ▸ On this site: Read Resource 8 (Managing tourist growth in Queenstown) together and identify the management strategies, using “Queenstown’s toolbox”. Do “Fix the sentence” together.",
-   "y": "Students draft a paragraph explaining one management strategy in Queenstown. They then use the Writer's Toolbox editing steps to revise and improve their paragraph. ▸ On this site: Students choose the best strategy in Resource 8 and give three reasons (worksheet Q1), draft a paragraph explaining one management strategy (Q2), then use the Writer’s Toolbox editing steps on their devices to revise it (Q3). The final paragraph goes in their books.",
+   "y": "Students draft a paragraph explaining one management strategy in Queenstown. They then use the Writer's Toolbox editing steps to revise and improve their paragraph. ▸ On this site: Students choose the best strategy in Resource 8 and give three reasons (worksheet Q1), draft a paragraph explaining one management strategy (Q2), then use the Writer’s Toolbox editing steps on their devices to revise it (Q3). The final paragraph goes in their books. ▸ Worksheet/In Book: students may do Q1 and Q2 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Peer review the revised paragraphs. ▸ On this site: Peer review the revised paragraphs: “Which geography word did you add?” Exit ticket in books. Set the Week 3 homework reminder (three paragraphs from Lesson 6).",
-   "site": "Lesson 7 tab. 🗣️ Whole class: Read Resource 8 together with “Queenstown’s toolbox”, then “Fix the sentence”. 📄 Worksheet: Q1 choose the best strategy and give three reasons. Q2 draft your paragraph. 💻 Devices: Type your paragraph into Writer’s Toolbox and revise it (Q3). Q4 list the words you added. 📓 Book: Copy the notes, then write your final paragraph and underline the geography words. 📺 Watch: Carbon zero by 2030 in Queenstown Lakes — Destination Think.",
+   "site": "Lesson 7 tab. 🗣️ Whole class: Read Resource 8 together with “Queenstown’s toolbox”, then “Fix the sentence”. 📄 Worksheet/In Book: Q1 choose the best strategy and give three reasons. Q2 draft your paragraph. 💻 Devices: Type your paragraph into Writer’s Toolbox and revise it (Q3). Q4 list the words you added. 📓 Book: Copy the notes, then write your final paragraph and underline the geography words. 📺 Watch: Carbon zero by 2030 in Queenstown Lakes — Destination Think.",
    "res": "Timing: Devices all lesson (Writer’s Toolbox). Print Resource 8 and the Lesson 7 worksheet, one per student. Devices with Writer’s Toolbox. Differentiation: Writer’s Toolbox sentence scaffolds; chunk the Queenstown reading into its four sections. Watch for: Misconception that tourism cannot be managed or changed. Ask: \"How does a visitor levy change a tourist's behaviour?\""
   },
   {
@@ -4589,9 +4600,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 6): Give one example of a negative environmental impact of tourism. ▸ On this site: Retrieval (Lesson 6): give one example of a negative environmental impact of tourism.",
    "i": "Explain what a \"stakeholder\" is and how values shape perspectives. ▸ On this site: Explain what a stakeholder is and how values shape perspectives. Introduce the issue, including the 2018 Queenstown airport expansion proposal.",
    "w": "Introduce the geographical issue challenge (Resource 9: Queenstown stakeholder role play). Assign roles (resident, tourism operator, council worker). ▸ On this site: Each group gets one Resource 9 stakeholder card (resident, tourism operator, environmental group, council worker, tourist). Sort “Where does each stakeholder stand?” together, then read out the motion.",
-   "y": "Students prepare their arguments based on their role card. Conduct a structured class debate/role-play discussing a proposed expansion of Queenstown's airport. ▸ On this site: Groups prepare on devices and fill in worksheet Q1. Run the debate with “The airport debate”: each stakeholder speaks for one minute, others record arguments in Q2, then the class votes on the motion and agrees conditions (Q3). Each student writes the individual conclusion (150–200 words) in their book.",
+   "y": "Students prepare their arguments based on their role card. Conduct a structured class debate/role-play discussing a proposed expansion of Queenstown's airport. ▸ On this site: Groups prepare on devices and fill in worksheet Q1. Run the debate with “The airport debate”: each stakeholder speaks for one minute, others record arguments in Q2, then the class votes on the motion and agrees conditions (Q3). Each student writes the individual conclusion (150–200 words) in their book. ▸ Worksheet/In Book: students may do Q1, Q2 and Q3 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Debrief: did anyone change their mind after hearing other perspectives? ▸ On this site: Debrief: did anyone change their mind after hearing other perspectives? Exit ticket in books.",
-   "site": "Lesson 8 tab. 📓 Book: Copy the notes. 🗣️ Whole class: Sort “Where does each stakeholder stand?” together. Then get your group’s stakeholder card. 💻 Devices: Prepare your stakeholder’s case for the debate. Fill in Q1. 🗣️ Whole class: Hold the debate with “The airport debate”: listen and fill in Q2, then vote and agree conditions in Q3. 📄 Worksheet: Q1 our stakeholder. Q2 while you listen. Q3 the class decision. 📓 Book: Write your individual conclusion, 150–200 words. 📺 Watch: Concern ‘ghost houses’ will turn Queenstown into trainwreck — RNZ.",
+   "site": "Lesson 8 tab. 📓 Book: Copy the notes. 🗣️ Whole class: Sort “Where does each stakeholder stand?” together. Then get your group’s stakeholder card. 💻 Devices: Prepare your stakeholder’s case for the debate. Fill in Q1. 🗣️ Whole class: Hold the debate with “The airport debate”: listen and fill in Q2, then vote and agree conditions in Q3. 📄 Worksheet/In Book: Q1 our stakeholder. Q2 while you listen. Q3 the class decision. In your book: for Q2 rule up three columns: Stakeholder, For or against?, Strongest argument. 📓 Book: Write your individual conclusion, 150–200 words. 📺 Watch: Concern ‘ghost houses’ will turn Queenstown into trainwreck — RNZ.",
    "res": "Timing: Book work first (15 min), then devices (45 min). Print Resource 9 stakeholder cards (one set per group) and the Lesson 8 worksheet, one per student — the stakeholder cards and Resource 9’s strategies (as ideas for conditions) are reproduced on it. Devices for research. Differentiation: talking points are on the cards; extend by asking a student to chair and mediate the debate, or run Resource 9’s Tourism Summit as an extension. Watch for: Misconception that one perspective is the only \"right\" one. Ask: \"Why might a local shop owner disagree with a local environmentalist?\""
   },
   {
@@ -4602,9 +4613,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 7): Name one way Queenstown is trying to manage tourism. ▸ On this site: Retrieval (Lesson 7): name one way Queenstown is trying to manage tourism.",
    "i": "Introduce Pacific tourism reliance and vulnerability to tropical storms. ▸ On this site: Introduce how much Pacific Islands rely on tourism and how vulnerable they are to tropical storms. Use the Fiji figures and Cyclone Winston (2016).",
    "w": "Look at Resource 11 (Fiji tourist flow map 2025) and interpret the main routes. ▸ On this site: Look at Resource 11 (Fiji tourist flow map 2025) and interpret the main routes together, using “Where Fiji’s visitors came from”.",
-   "y": "Students complete Resource 12 (Effects of tropical storms - short-term vs long-term table). Then, complete Resource 13 (Pacific case study flow diagram of issues and solutions). ▸ On this site: Students complete Resource 12 (effects of tropical storms: short-term and long-term table — worksheet Q2), checking with “Short-term or long-term?”, then Resource 13 (the Pacific case-study flow diagram of issues and solutions — worksheet Q3). Devices are for finding evidence.",
+   "y": "Students complete Resource 12 (Effects of tropical storms - short-term vs long-term table). Then, complete Resource 13 (Pacific case study flow diagram of issues and solutions). ▸ On this site: Students complete Resource 12 (effects of tropical storms: short-term and long-term table — worksheet Q2), checking with “Short-term or long-term?”, then Resource 13 (the Pacific case-study flow diagram of issues and solutions — worksheet Q3). Devices are for finding evidence. ▸ Worksheet/In Book: students may do Q1 and Q2 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Share one solution from the flow diagram. ▸ On this site: Share one solution from the flow diagram. Exit ticket in books.",
-   "site": "Lesson 9 tab. 🗣️ Whole class: Read Resource 11 together with “Where Fiji’s visitors came from”. 📄 Worksheet: Q1 the Fiji flow map. Q2 the short- and long-term table. 🗣️ Whole class: Check your table with “Short-term or long-term?”. 💻 Devices: Find evidence for your group’s issue. Then complete the flow diagram in Q3. 📓 Book: Copy the notes. Could a tropical storm ever be good for tourism? 📺 Watch: Vanuatu Recovery - Behind the News.",
+   "site": "Lesson 9 tab. 🗣️ Whole class: Read Resource 11 together with “Where Fiji’s visitors came from”. 📄 Worksheet/In Book: Q1 the Fiji flow map. Q2 the short- and long-term table. In your book: for Q2 rule up two columns: Short-term, Long-term. 🗣️ Whole class: Check your table with “Short-term or long-term?”. 💻 Devices: Find evidence for your group’s issue. Then complete the flow diagram in Q3. 📓 Book: Copy the notes. Could a tropical storm ever be good for tourism? 📺 Watch: Vanuatu Recovery - Behind the News.",
    "res": "Timing: Devices all lesson · OPTIONAL lesson. OPTIONAL LESSON — skip it if time is short; nothing later in the unit depends on it. Print the Lesson 9 worksheet, one per student; show Resource 11 (the Fiji flow map) on the projector or print it. Resource 13 has three issue sheets (deterioration of the natural environment; rubbish and pollution; exploitation and inequalities in local communities) — give one to each group, or use the blank diagram on the worksheet. Differentiation: a word bank for the short/long-term table is on the worksheet; pair work for the flow diagram. Watch for: Misconception that a storm only affects a hotel for a few days. Ask: \"If the airport runway is flooded, how does that affect long-term bookings?\""
   },
   {
@@ -4628,9 +4639,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 9): Name one long-term effect of a tropical storm on a resort. ▸ On this site: Retrieval (Lesson 9): name one long-term effect of a tropical storm on a resort. (If you skipped Lesson 9, ask instead: name one reason tourists go to Europe.) Collect the Week 4 homework.",
    "i": "Explain Resource 15 (how to read and draw a climate graph). Discuss how weather drives seasonality. ▸ On this site: Explain Resource 15 (how to read and draw a climate graph): temperature is a red line, rainfall is blue bars. Discuss how weather drives seasonality.",
    "w": "Look at Resource 16 (Seasonality in Barcelona data) and plot the first two months together. ▸ On this site: Look at Resource 16 (Seasonality of climate in Barcelona) and plot the first two months together on the worksheet axes, using “Barcelona’s temperature” and “Barcelona’s rainfall”.",
-   "y": "Finish the climate graph and complete the cloze summary. ▸ On this site: Students finish the climate graph, answer the data questions and complete the cloze summary (worksheet Q1–4). Then the AI task (worksheet Q5): Brain first on paper; AI step in Gemini; Check it with a news search; Own it — close AI and write a final summary in their books.",
+   "y": "Finish the climate graph and complete the cloze summary. ▸ On this site: Students finish the climate graph, answer the data questions and complete the cloze summary (worksheet Q1–4). Then the AI task (worksheet Q5): Brain first on paper; AI step in Gemini; Check it with a news search; Own it — close AI and write a final summary in their books. ▸ Worksheet/In Book: students may do Q1, Q2, Q3, Q4 and Q5 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Discuss the AI findings vs human emotion. ▸ On this site: Discuss the AI findings against human emotion: “Did the AI understand how angry the locals feel?” Exit ticket in books.",
-   "site": "Lesson 11 tab. 🗣️ Whole class: Plot January and February together, using “Barcelona’s temperature” and “Barcelona’s rainfall”. 📄 Worksheet: Q1 finish the climate graph. Q2 read the data. Q3 the best time to visit. Q4 the summary. 📄 Worksheet: Q5 Brain first: your prediction, on paper. 💻 Devices: AI step in Gemini, then Check it with a news search — follow “AI task: the four steps”. Record both in Q5. 📓 Book: Copy the notes. Own it: close the AI and write your final summary of Barcelona’s issues. 📺 Watch: Climate graphs: Skills-pod animation — Oxford Education.",
+   "site": "Lesson 11 tab. 🗣️ Whole class: Plot January and February together, using “Barcelona’s temperature” and “Barcelona’s rainfall”. 📄 Worksheet/In Book: Q1 finish the climate graph. Q2 read the data. Q3 the best time to visit. Q4 the summary. In your book: rule the axes (months across, temperature 0–30 °C on the left, rainfall 0–100 mm on the right) and copy the summary from the screen. 📄 Worksheet/In Book: Q5 Brain first: your prediction, on paper. 💻 Devices: AI step in Gemini, then Check it with a news search — follow “AI task: the four steps”. Record both in Q5. 📓 Book: Copy the notes. Own it: close the AI and write your final summary of Barcelona’s issues. 📺 Watch: Climate graphs: Skills-pod animation — Oxford Education.",
    "res": "Timing: Book work first (30 min), then devices (30 min) · AI lesson. Print Resource 15 (notes: how to read and draw a climate graph) and the Lesson 11 worksheet, one per student — the Resource 16 data, the axes and the AI steps are on it. Red and blue pencils, rulers. Devices with Google Gemini for the second half. Differentiation: the axes are already drawn; buddy support for the AI check. Watch for: Misconception that temperature is a bar graph. Ask: \"Which data uses a line, temperature or rainfall?\""
   },
   {
@@ -4641,9 +4652,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 10): Name two countries in Europe. ▸ On this site: Retrieval (Lesson 10): name two countries in Europe.",
    "i": "Show the Niagara Falls exemplar in Resource 17. Explain how a good postcard uses visual evidence and geographic description.",
    "w": "Critique the exemplar together: what makes it geographic? ▸ On this site: Critique the exemplar together: what makes it geographic? Use “What makes it geographic?”.",
-   "y": "Students complete Resource 17 (Europe tourist attraction postcard task on Google Slides). They choose one European destination, find an image, and write a geographic description of its attractions and one pressure it faces. ▸ On this site: Students complete Resource 17 on Google Slides: they choose one European attraction, find an image, and write a geographic description of its attractions and one pressure it faces. They plan on the worksheet first (Q1–2).",
+   "y": "Students complete Resource 17 (Europe tourist attraction postcard task on Google Slides). They choose one European destination, find an image, and write a geographic description of its attractions and one pressure it faces. ▸ On this site: Students complete Resource 17 on Google Slides: they choose one European attraction, find an image, and write a geographic description of its attractions and one pressure it faces. They plan on the worksheet first (Q1–2). ▸ Worksheet/In Book: students may do Q1, Q2 and Q3 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Gallery walk on devices (students rotate and read 3 postcards). ▸ On this site: Gallery walk on devices: students rotate and read three postcards, noting one geographic fact from each (worksheet Q3). Exit ticket in books.",
-   "site": "Lesson 12 tab. 🗣️ Whole class: Critique the exemplar with “What makes it geographic?”, then “Geographic or not?”. 📄 Worksheet: Q1 find the facts. Q2 draft the back of your postcard. 💻 Devices: Build your two-slide postcard in Google Slides (Resource 17). 📄 Worksheet: Q3 gallery walk: read three postcards. 📓 Book: Copy the notes. Write your most geographic sentence and one fact from each postcard you read.",
+   "site": "Lesson 12 tab. 🗣️ Whole class: Critique the exemplar with “What makes it geographic?”, then “Geographic or not?”. 📄 Worksheet/In Book: Q1 find the facts. Q2 draft the back of your postcard. In your book: draw a postcard outline: message on the left, address on the right. 💻 Devices: Build your two-slide postcard in Google Slides (Resource 17). 📄 Worksheet/In Book: Q3 gallery walk: read three postcards. In your book: rule up three columns: Whose postcard?, The attraction, One geographic fact. 📓 Book: Copy the notes. Write your most geographic sentence and one fact from each postcard you read.",
    "res": "Timing: Devices all lesson (Google Slides). Share Resource 17 (Tourism postcard — Google Slides) with students. Print the Lesson 12 worksheet, one per student. Devices all lesson. Differentiation: a list of safe websites (the resource links on this tab); the postcard planner gives sentence starters. Watch for: Misconception that a postcard is just saying \"I had fun\". Ask: \"Where is the geographic fact in your postcard?\""
   },
   {
@@ -4654,9 +4665,9 @@ var UNIT = {
    "c": "Retrieval (Lessons 10–12): why is Europe the world’s top destination? Then show the Louvre strike clip.",
    "i": "Introduce the task: a digital presentation on tourism in Paris, over six lessons. Walk through the ten slides on the task sheet and the AI rules (AI level 2 · AI to plan).",
    "w": "Unpack the marking rubric together using “The marking rubric”: what does Proficient look like on the visitor-numbers slide, and what would lift it to Exceeding?",
-   "y": "Students set up their presentation (Google Slides), make the title slide and write their research questions on the task sheet (the Lesson 13 worksheet, Q2). In their books they start the assessment log.",
+   "y": "Students set up their presentation (Google Slides), make the title slide and write their research questions on the task sheet (the Lesson 13 worksheet, Q2). In their books they start the assessment log. ▸ Worksheet/In Book: students may do Q2 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Each student says which slide they think will be hardest, and why. Exit ticket in books.",
-   "site": "Lesson 13 tab. 📄 Worksheet: Read the task sheet with your teacher. 🗣️ Whole class: Unpack “The marking rubric” together. 💻 Devices: Set up your presentation in Google Slides and make the title slide. 📄 Worksheet: Q2 write three questions for your research. 📓 Book: Glue in the task sheet. Copy the notes. Write today’s assessment log. 📺 Watch: Louvre museum shuts down as staff goes on strike to protest overcrowding — ABC News.",
+   "site": "Lesson 13 tab. 📄 Worksheet: Read the task sheet with your teacher. 🗣️ Whole class: Unpack “The marking rubric” together. 💻 Devices: Set up your presentation in Google Slides and make the title slide. 📄 Worksheet/In Book: Q2 write three questions for your research. 📓 Book: Glue in the task sheet. Copy the notes. Write today’s assessment log. 📺 Watch: Louvre museum shuts down as staff goes on strike to protest overcrowding — ABC News.",
    "res": "Timing: Devices all lesson · Assessment 1 of 6. Print the Lesson 13 worksheet (the task sheet, with the draft marking rubric and the AI statement), one per student — it stays in their book for all six lessons. Devices with Google Slides. The unit plan says “Teacher to add assessment rubric and instructions doc” — the task sheet and marking rubric here are a draft for you to adapt. Differentiation: chunk the presentation into the slide-by-slide checklist; scaffold research with the links on each tab."
   },
   {
@@ -4667,9 +4678,9 @@ var UNIT = {
    "c": "Show “Paris in figures” and ask: which figure surprises you most?",
    "i": "Model how to log a source: what the fact is, where it came from, and the date.",
    "w": "Find the first attraction together and log it in the research log.",
-   "y": "Students research Paris’s attractions and visitor numbers, logging every fact and its source on the worksheet. They build slide 3 (attractions).",
+   "y": "Students research Paris’s attractions and visitor numbers, logging every fact and its source on the worksheet. They build slide 3 (attractions). ▸ Worksheet/In Book: students may do Q1 and Q2 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Each student shows their teacher one fact with its source. Exit ticket in books.",
-   "site": "Lesson 14 tab. 🗣️ Whole class: Read “Paris in figures” together. 💻 Devices: Research Paris’s attractions and visitor numbers. Build slide 3: Attractions. 📄 Worksheet: Q1 log the attractions. Q2 log your other facts, each with its source. 📓 Book: Copy the notes. Write today’s assessment log.",
+   "site": "Lesson 14 tab. 🗣️ Whole class: Read “Paris in figures” together. 💻 Devices: Research Paris’s attractions and visitor numbers. Build slide 3: Attractions. 📄 Worksheet/In Book: Q1 log the attractions. Q2 log your other facts, each with its source. In your book: rule up four columns (Attraction, Why significant, Visitors a year, Source), then three (Fact, Source, Date). 📓 Book: Copy the notes. Write today’s assessment log.",
    "res": "Timing: Devices all lesson · Assessment 2 of 6. Print the Lesson 14 worksheet (research log), one per student. Devices. Differentiation: the links on this tab are a safe starting list; give students who need it three named attractions to start from."
   },
   {
@@ -4680,9 +4691,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 4): what does a proportional symbol show?",
    "i": "Model a location map: France in Europe, then Paris in France, using direction and latitude and longitude. Model turning the “Paris attractions” figures into a bar graph.",
    "w": "Read “Paris attractions” together and agree a title and axis labels.",
-   "y": "Students label the location map on the worksheet (Q1), plan their graph (Q2), then build slides 2, 4 and 5 (location, visitor numbers, seasonality).",
+   "y": "Students label the location map on the worksheet (Q1), plan their graph (Q2), then build slides 2, 4 and 5 (location, visitor numbers, seasonality). ▸ Worksheet/In Book: students may do Q1, Q2 and Q3 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Pair check: does each slide have visual evidence, with a source? Exit ticket in books.",
-   "site": "Lesson 15 tab. 🗣️ Whole class: Read “Paris attractions” together and agree a title and axis labels. 📄 Worksheet: Q1 label the location map with your atlas. Q2 plan your graph. Q3 seasonality. 💻 Devices: Build slides 2, 4 and 5: location, visitor numbers, seasonality. 📓 Book: Copy the notes. Write today’s assessment log.",
+   "site": "Lesson 15 tab. 🗣️ Whole class: Read “Paris attractions” together and agree a title and axis labels. 📄 Worksheet/In Book: Q1 label the location map with your atlas. Q2 plan your graph. Q3 seasonality. In your book: copy the headings and sketch the map of France from the screen. 💻 Devices: Build slides 2, 4 and 5: location, visitor numbers, seasonality. 📓 Book: Copy the notes. Write today’s assessment log.",
    "res": "Timing: Devices all lesson · Assessment 3 of 6. Print the Lesson 15 worksheet, one per student. Class set of atlases. Devices. Differentiation: give a pre-labelled base map; give the graph data in a ready table."
   },
   {
@@ -4693,9 +4704,9 @@ var UNIT = {
    "c": "Retrieval (Lesson 6): what does SEE stand for?",
    "i": "Model one impact with its evidence and one strategy with an example, using “Pressure or response?”.",
    "w": "Sort “Pressure or response?” together.",
-   "y": "Students plan impacts, perspectives and management on the worksheet (Q1–3), then build slides 6, 7 and 8.",
+   "y": "Students plan impacts, perspectives and management on the worksheet (Q1–3), then build slides 6, 7 and 8. ▸ Worksheet/In Book: students may do Q1, Q2 and Q3 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Each student reads out one strategy and says who it helps. Exit ticket in books.",
-   "site": "Lesson 16 tab. 🗣️ Whole class: Sort “Pressure or response?” together. 📄 Worksheet: Q1 impacts (SEE). Q2 two perspectives. Q3 two management strategies. 💻 Devices: Build slides 6, 7 and 8: impacts, perspectives, management. 📓 Book: Copy the notes. Write today’s assessment log.",
+   "site": "Lesson 16 tab. 🗣️ Whole class: Sort “Pressure or response?” together. 📄 Worksheet/In Book: Q1 impacts (SEE). Q2 two perspectives. Q3 two management strategies. In your book: rule up three tables, copying the headings from the screen. 💻 Devices: Build slides 6, 7 and 8: impacts, perspectives, management. 📓 Book: Copy the notes. Write today’s assessment log.",
    "res": "Timing: Devices all lesson · Assessment 4 of 6. Print the Lesson 16 worksheet, one per student. Devices. Differentiation: give the six cards from the sorter as a starting list."
   },
   {
@@ -4706,9 +4717,9 @@ var UNIT = {
    "c": "Show one slide that is text dumped on a slide, and one that uses visual evidence. Which is better, and why?",
    "i": "Model the judgement slide: “To what extent is tourism in Paris sustainable?” — a position, two reasons, one counter-argument.",
    "w": "Check one slide together against the slide-by-slide checklist.",
-   "y": "Students draft slide 9 (my judgement) and work through the checklist (worksheet Q1), fixing any slide that has no visual evidence.",
+   "y": "Students draft slide 9 (my judgement) and work through the checklist (worksheet Q1), fixing any slide that has no visual evidence. ▸ Worksheet/In Book: students may do Q2 and Q3 on the worksheet or in their exercise book; the slides show everything they need to copy.",
    "r": "Peer check: swap devices, and find one slide that needs visual evidence. Exit ticket in books.",
-   "site": "Lesson 17 tab. 🗣️ Whole class: “Good slide, weak slide” together. 💻 Devices: Draft slide 9, your judgement. Fix any slide with no visual evidence. 📄 Worksheet: Q1 tick off each slide. Q2 check every slide. Q3 your judgement. 📓 Book: Copy the notes. Write your judgement paragraph and today’s assessment log.",
+   "site": "Lesson 17 tab. 🗣️ Whole class: “Good slide, weak slide” together. 💻 Devices: Draft slide 9, your judgement. Fix any slide with no visual evidence. 📄 Worksheet: Q1 tick off each slide. 📄 Worksheet/In Book: Q2 check every slide. Q3 your judgement. 📓 Book: Copy the notes. Write your judgement paragraph and today’s assessment log.",
    "res": "Timing: Devices all lesson · Assessment 5 of 6. Print the Lesson 17 worksheet (slide-by-slide checklist), one per student. Devices. Differentiation: chunk the checklist — two slides at a time."
   },
   {
@@ -4731,7 +4742,7 @@ var UNIT = {
    "strand": "Forms",
    "title": "What is tourism?",
    "focus": "A tourist, a migrant and a commuter all travel. Only one of them is a tourist. Overview lesson: the key terms come back in more depth later.",
-   "task": "🗣️ Sort “Tourist, migrant or commuter?” together, then “Domestic or international?”. 📄 Q1 complete the Important Definitions table, with a diagram for each word. 📓 Glue in the worksheet and copy the notes. 💻 Research three domestic and three international destinations. Record them in Q2 on the worksheet. 📄 Q3 is your homework, due Lesson 4.",
+   "task": "🗣️ Sort “Tourist, migrant or commuter?” together, then “Domestic or international?”. 📄 Q1 complete the Important Definitions table, with a diagram for each word. In your book: rule up three columns: Word, Definition, Diagram. 📓 Glue in the worksheet and copy the notes. 💻 Research three domestic and three international destinations. Record them in Q2 on the worksheet. 📄 Q3 is your homework, due Lesson 4.",
    "acts": [
     "read-1",
     "sort-1",
@@ -4743,7 +4754,7 @@ var UNIT = {
    "strand": "Forms",
    "title": "A short history of tourism",
    "focus": "Pilgrims, Roman baths and the “wonder-country”. People were tourists long before aeroplanes.",
-   "task": "🗣️ Read Resource 3 together and complete the annotation tasks. 💻 Play the Sentence Hunt slide game (Resource 3b). 💻 Read Resource 6 (The Grand Tour of NZ) and the Tourism Moments slides (Resource 6a). Do the Do Now. 📄 Q1 early tourism. Q2 the three stops on the Grand Tour. Q3 think about it. 📓 Draw a Venn diagram comparing Lourdes, Bath and the onsen — use “Three spa and pilgrimage places”. Copy the notes. 📺 The eruption of Mt Tarawera - Roadside Stories, then the first 7 min 17 s of Making New Zealand: Tourism (NZ On Screen). 🗣️ Put the events in order with “Put tourism history in order”.",
+   "task": "🗣️ Read Resource 3 together and complete the annotation tasks. 💻 Play the Sentence Hunt slide game (Resource 3b). 💻 Read Resource 6 (The Grand Tour of NZ) and the Tourism Moments slides (Resource 6a). Do the Do Now. 📄 Q1 early tourism. Q2 the three stops on the Grand Tour. Q3 think about it. In your book: write Q1, Q2 and Q3 as headings and answer under each. 📓 Draw a Venn diagram comparing Lourdes, Bath and the onsen — use “Three spa and pilgrimage places”. Copy the notes. 📺 The eruption of Mt Tarawera - Roadside Stories, then the first 7 min 17 s of Making New Zealand: Tourism (NZ On Screen). 🗣️ Put the events in order with “Put tourism history in order”.",
    "acts": [
     "read-2",
     "reveal-2",
@@ -4756,7 +4767,7 @@ var UNIT = {
    "strand": "Aotearoa",
    "title": "Why visitors come to Aotearoa",
    "focus": "Mountains, bungy, kapa haka and whānau. Why people fly halfway round the world to get here — and how a flow map shows where they come from.",
-   "task": "🗣️ Read Resource 4 together and highlight the key pull factors. Then match the examples with “Match the reason to the example”. 📓 Write a summary paragraph of New Zealand’s main attractions. Copy the notes. 📄 Q1 draw the bar graph. Q2 label the blank flow map. Q3 what a thicker arrow means. 🗣️ Check your graph against “Why visitors came, 2025”, then do “Flow map check” together. 📺 Come and find your 100% Pure New Zealand — Tourism New Zealand, about 2 min.",
+   "task": "🗣️ Read Resource 4 together and highlight the key pull factors. Then match the examples with “Match the reason to the example”. 📓 Write a summary paragraph of New Zealand’s main attractions. Copy the notes. 📄 Q1 draw the bar graph. Q3 what a thicker arrow means. In your book: rule two axes (0–60%) and draw four bars. 📄 Q2 label the blank flow map. 🗣️ Check your graph against “Why visitors came, 2025”, then do “Flow map check” together. 📺 Come and find your 100% Pure New Zealand — Tourism New Zealand, about 2 min.",
    "acts": [
     "read-3",
     "video-3",
@@ -4770,7 +4781,7 @@ var UNIT = {
    "strand": "Aotearoa",
    "title": "Mapping where our visitors come from",
    "focus": "One and a half million from Australia; under six thousand from Mexico. Turning a spreadsheet into a map.",
-   "task": "🗣️ Work through “Reading big numbers” together. 📄 Q1 read, round and size six countries from the spreadsheet. 💻 Log in to ArcGIS Online and build your proportional symbol map, following Resource 5d/5e. 📄 Q2 describe the pattern. Q3 your top three countries. 🗣️ Compare your map with “Top ten countries”. 📓 Copy the notes, then write three sentences describing the pattern on your map. 📺 Custom Graduated Symbols In ArcGIS Pro and ArcGIS Online — John Nelson Maps (optional, if students get stuck on the key).",
+   "task": "🗣️ Work through “Reading big numbers” together. 📄 Q1 read, round and size six countries from the spreadsheet. In your book: rule up four columns: Country, Visitors, Rounded, Circle size. 💻 Log in to ArcGIS Online and build your proportional symbol map, following Resource 5d/5e. 📄 Q2 describe the pattern. Q3 your top three countries. 🗣️ Compare your map with “Top ten countries”. 📓 Copy the notes, then write three sentences describing the pattern on your map. 📺 Custom Graduated Symbols In ArcGIS Pro and ArcGIS Online — John Nelson Maps (optional, if students get stuck on the key).",
    "acts": [
     "read-4",
     "video-4",
@@ -4783,7 +4794,7 @@ var UNIT = {
    "strand": "Aotearoa",
    "title": "Tourism on our island",
    "focus": "About 9,200 of us live here; more than 900,000 people visit each year. What does that do to Waiheke?",
-   "task": "📄 Q1 photo evidence, as your teacher shows the photos. 🗣️ Sort “Good for Waiheke or a pressure?” together. 📓 Copy the notes. Write your case study: two positive and two negative impacts, each with an example. 💻 Find two local news articles about Waiheke tourism. Log them in Q2. 📄 Q3 one negative impact and a local solution. 📺 Housing crisis on Waiheke Island leaves workers camping at local parks — 1News.",
+   "task": "📄 Q1 photo evidence, as your teacher shows the photos. In your book: rule up three columns: Photo, What I can see, Pressure or benefit. 🗣️ Sort “Good for Waiheke or a pressure?” together. 📓 Copy the notes. Write your case study: two positive and two negative impacts, each with an example. 💻 Find two local news articles about Waiheke tourism. Log them in Q2. 📄 Q3 one negative impact and a local solution. 📺 Housing crisis on Waiheke Island leaves workers camping at local parks — 1News.",
    "acts": [
     "read-5",
     "video-5",
@@ -4795,7 +4806,7 @@ var UNIT = {
    "strand": "Aotearoa",
    "title": "Positive and negative impacts",
    "focus": "Seventeen photos, forty statements. Is tourism good or bad — and for whom?",
-   "task": "💻 Resource 7a — complete the response table (Resource 7) for images 4 to 17. 🗣️ Check the categories with “Social, economic or environmental?”, then “Positive or negative?”. 📓 The Resource 7b card sort: colour-code, group, glue in with a key. Copy the notes. 📄 Q1 council summary: two problems and solutions. Q2 plan your homework paragraphs. 📺 Overtourism: Locals priced out, shut out, moved out — DW News.",
+   "task": "💻 Resource 7a — complete the response table (Resource 7) for images 4 to 17. 🗣️ Check the categories with “Social, economic or environmental?”, then “Positive or negative?”. 📓 The Resource 7b card sort: colour-code, group, glue in with a key. Copy the notes. 📄 Q1 council summary: two problems and solutions. Q2 plan your homework paragraphs. In your book: for Q1 rule up two columns (Problem 1, Problem 2); for Q2 draw a 3 × 3 grid: Economic, Social, Environmental across; Impact, Example, Why down. 📺 Overtourism: Locals priced out, shut out, moved out — DW News.",
    "acts": [
     "read-6",
     "video-6",
@@ -4821,7 +4832,7 @@ var UNIT = {
    "strand": "Aotearoa",
    "title": "Whose Queenstown? The airport debate",
    "focus": "A resident, a tourism operator, an environmental group, the council and a tourist. One motion: “Queenstown Airport should be allowed to expand.”",
-   "task": "📓 Copy the notes. 🗣️ Sort “Where does each stakeholder stand?” together. Then get your group’s stakeholder card. 💻 Prepare your stakeholder’s case for the debate. Fill in Q1. 🗣️ Hold the debate with “The airport debate”: listen and fill in Q2, then vote and agree conditions in Q3. 📄 Q1 our stakeholder. Q2 while you listen. Q3 the class decision. 📓 Write your individual conclusion, 150–200 words. 📺 Concern ‘ghost houses’ will turn Queenstown into trainwreck — RNZ.",
+   "task": "📓 Copy the notes. 🗣️ Sort “Where does each stakeholder stand?” together. Then get your group’s stakeholder card. 💻 Prepare your stakeholder’s case for the debate. Fill in Q1. 🗣️ Hold the debate with “The airport debate”: listen and fill in Q2, then vote and agree conditions in Q3. 📄 Q1 our stakeholder. Q2 while you listen. Q3 the class decision. In your book: for Q2 rule up three columns: Stakeholder, For or against?, Strongest argument. 📓 Write your individual conclusion, 150–200 words. 📺 Concern ‘ghost houses’ will turn Queenstown into trainwreck — RNZ.",
    "acts": [
     "read-8",
     "video-8",
@@ -4834,7 +4845,7 @@ var UNIT = {
    "strand": "Pacific",
    "title": "Optional: Pacific tourism and tropical storms",
    "focus": "OPTIONAL LESSON. Fiji earns about 40% of its income from tourism — and sits in the path of tropical cyclones. Skip this lesson if you are short of time; the unit’s focus is tourism in general, New Zealand and Europe.",
-   "task": "🗣️ Read Resource 11 together with “Where Fiji’s visitors came from”. 📄 Q1 the Fiji flow map. Q2 the short- and long-term table. 🗣️ Check your table with “Short-term or long-term?”. 💻 Find evidence for your group’s issue. Then complete the flow diagram in Q3. 📓 Copy the notes. Could a tropical storm ever be good for tourism? 📺 Vanuatu Recovery - Behind the News.",
+   "task": "🗣️ Read Resource 11 together with “Where Fiji’s visitors came from”. 📄 Q1 the Fiji flow map. Q2 the short- and long-term table. In your book: for Q2 rule up two columns: Short-term, Long-term. 🗣️ Check your table with “Short-term or long-term?”. 💻 Find evidence for your group’s issue. Then complete the flow diagram in Q3. 📓 Copy the notes. Could a tropical storm ever be good for tourism? 📺 Vanuatu Recovery - Behind the News.",
    "acts": [
     "read-9",
     "video-9",
@@ -4860,7 +4871,7 @@ var UNIT = {
    "strand": "Europe",
    "title": "Barcelona: climate, seasons and protests",
    "focus": "Hot, dry summers bring the crowds — and the protests. AI lesson (level 2 · AI to plan).",
-   "task": "🗣️ Plot January and February together, using “Barcelona’s temperature” and “Barcelona’s rainfall”. 📄 Q1 finish the climate graph. Q2 read the data. Q3 the best time to visit. Q4 the summary. 📄 Q5 Brain first: your prediction, on paper. 💻 AI step in Gemini, then Check it with a news search — follow “AI task: the four steps”. Record both in Q5. 📓 Copy the notes. Own it: close the AI and write your final summary of Barcelona’s issues. 📺 Climate graphs: Skills-pod animation — Oxford Education.",
+   "task": "🗣️ Plot January and February together, using “Barcelona’s temperature” and “Barcelona’s rainfall”. 📄 Q1 finish the climate graph. Q2 read the data. Q3 the best time to visit. Q4 the summary. In your book: rule the axes (months across, temperature 0–30 °C on the left, rainfall 0–100 mm on the right) and copy the summary from the screen. 📄 Q5 Brain first: your prediction, on paper. 💻 AI step in Gemini, then Check it with a news search — follow “AI task: the four steps”. Record both in Q5. 📓 Copy the notes. Own it: close the AI and write your final summary of Barcelona’s issues. 📺 Climate graphs: Skills-pod animation — Oxford Education.",
    "acts": [
     "read-11",
     "video-11",
@@ -4874,7 +4885,7 @@ var UNIT = {
    "strand": "Europe",
    "title": "A postcard from Europe",
    "focus": "“Dear Granny, here I am at…” A postcard can carry geography: a place, a number, a season and a problem.",
-   "task": "🗣️ Critique the exemplar with “What makes it geographic?”, then “Geographic or not?”. 📄 Q1 find the facts. Q2 draft the back of your postcard. 💻 Build your two-slide postcard in Google Slides (Resource 17). 📄 Q3 gallery walk: read three postcards. 📓 Copy the notes. Write your most geographic sentence and one fact from each postcard you read.",
+   "task": "🗣️ Critique the exemplar with “What makes it geographic?”, then “Geographic or not?”. 📄 Q1 find the facts. Q2 draft the back of your postcard. In your book: draw a postcard outline: message on the left, address on the right. 💻 Build your two-slide postcard in Google Slides (Resource 17). 📄 Q3 gallery walk: read three postcards. In your book: rule up three columns: Whose postcard?, The attraction, One geographic fact. 📓 Copy the notes. Write your most geographic sentence and one fact from each postcard you read.",
    "acts": [
     "read-12",
     "reveal-12",
@@ -4898,7 +4909,7 @@ var UNIT = {
    "strand": "Paris",
    "title": "Paris assessment: research",
    "focus": "Where is Paris, what do people come for, and how many come? Find it, and write down where you found it.",
-   "task": "🗣️ Read “Paris in figures” together. 💻 Research Paris’s attractions and visitor numbers. Build slide 3: Attractions. 📄 Q1 log the attractions. Q2 log your other facts, each with its source. 📓 Copy the notes. Write today’s assessment log.",
+   "task": "🗣️ Read “Paris in figures” together. 💻 Research Paris’s attractions and visitor numbers. Build slide 3: Attractions. 📄 Q1 log the attractions. Q2 log your other facts, each with its source. In your book: rule up four columns (Attraction, Why significant, Visitors a year, Source), then three (Fact, Source, Date). 📓 Copy the notes. Write today’s assessment log.",
    "acts": [
     "read-14",
     "compare-14"
@@ -4909,7 +4920,7 @@ var UNIT = {
    "strand": "Paris",
    "title": "Paris assessment: maps and data",
    "focus": "A location map and a graph — the visual evidence the marking rubric asks for.",
-   "task": "🗣️ Read “Paris attractions” together and agree a title and axis labels. 📄 Q1 label the location map with your atlas. Q2 plan your graph. Q3 seasonality. 💻 Build slides 2, 4 and 5: location, visitor numbers, seasonality. 📓 Copy the notes. Write today’s assessment log.",
+   "task": "🗣️ Read “Paris attractions” together and agree a title and axis labels. 📄 Q1 label the location map with your atlas. Q2 plan your graph. Q3 seasonality. In your book: copy the headings and sketch the map of France from the screen. 💻 Build slides 2, 4 and 5: location, visitor numbers, seasonality. 📓 Copy the notes. Write today’s assessment log.",
    "acts": [
     "read-15",
     "chart-15"
@@ -4920,7 +4931,7 @@ var UNIT = {
    "strand": "Paris",
    "title": "Paris assessment: impacts and management",
    "focus": "Crowds at the Louvre, flats lost to holiday rentals — and what Paris is doing about it.",
-   "task": "🗣️ Sort “Pressure or response?” together. 📄 Q1 impacts (SEE). Q2 two perspectives. Q3 two management strategies. 💻 Build slides 6, 7 and 8: impacts, perspectives, management. 📓 Copy the notes. Write today’s assessment log.",
+   "task": "🗣️ Sort “Pressure or response?” together. 📄 Q1 impacts (SEE). Q2 two perspectives. Q3 two management strategies. In your book: rule up three tables, copying the headings from the screen. 💻 Build slides 6, 7 and 8: impacts, perspectives, management. 📓 Copy the notes. Write today’s assessment log.",
    "acts": [
     "read-16",
     "sort-16"
@@ -4931,7 +4942,7 @@ var UNIT = {
    "strand": "Paris",
    "title": "Paris assessment: drafting the slides",
    "focus": "Pull it together: every slide has visual evidence, and your judgement answers the question.",
-   "task": "🗣️ “Good slide, weak slide” together. 💻 Draft slide 9, your judgement. Fix any slide with no visual evidence. 📄 Q1 tick off each slide. Q2 check every slide. Q3 your judgement. 📓 Copy the notes. Write your judgement paragraph and today’s assessment log.",
+   "task": "🗣️ “Good slide, weak slide” together. 💻 Draft slide 9, your judgement. Fix any slide with no visual evidence. 📄 Q1 tick off each slide. 📄 Q2 check every slide. Q3 your judgement. 📓 Copy the notes. Write your judgement paragraph and today’s assessment log.",
    "acts": [
     "read-17",
     "quiz-17"
@@ -8034,7 +8045,7 @@ var UNIT = {
     "h": "Book work first (25 min), then devices (35 min)",
     "body": [
      "talk: Sort “Tourist, migrant or commuter?” together, then “Domestic or international?”.",
-     "sheet: Q1 complete the Important Definitions table, with a diagram for each word.",
+     "sheetbook: Q1 complete the Important Definitions table, with a diagram for each word. In your book: rule up three columns: Word, Definition, Diagram.",
      "book: Glue in the worksheet and copy the notes.",
      "site: Research three domestic and three international destinations. Record them in Q2 on the worksheet.",
      "sheet: Q3 is your homework, due Lesson 4."
@@ -8056,35 +8067,35 @@ var UNIT = {
     "photo": "ws1_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 1 (1 of 5)"
+    "h": "Worksheet/In Book — Lesson 1 (1 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws1_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 1 (2 of 5)"
+    "h": "Worksheet/In Book — Lesson 1 (2 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws1_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 1 (3 of 5)"
+    "h": "Worksheet/In Book — Lesson 1 (3 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws1_4",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 1 (4 of 5)"
+    "h": "Worksheet/In Book — Lesson 1 (4 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws1_5",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 1 (5 of 5)"
+    "h": "Worksheet/In Book — Lesson 1 (5 of 5)"
    },
    {
     "k": "review",
@@ -8210,7 +8221,7 @@ var UNIT = {
      "talk: Read Resource 3 together and complete the annotation tasks.",
      "site: Play the Sentence Hunt slide game (Resource 3b).",
      "site: Read Resource 6 (The Grand Tour of NZ) and the Tourism Moments slides (Resource 6a). Do the Do Now.",
-     "sheet: Q1 early tourism. Q2 the three stops on the Grand Tour. Q3 think about it.",
+     "sheetbook: Q1 early tourism. Q2 the three stops on the Grand Tour. Q3 think about it. In your book: write Q1, Q2 and Q3 as headings and answer under each.",
      "book: Draw a Venn diagram comparing Lourdes, Bath and the onsen — use “Three spa and pilgrimage places”. Copy the notes.",
      "watch: The eruption of Mt Tarawera - Roadside Stories, then the first 7 min 17 s of Making New Zealand: Tourism (NZ On Screen).",
      "talk: Put the events in order with “Put tourism history in order”."
@@ -8233,21 +8244,21 @@ var UNIT = {
     "photo": "ws2_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 2 (1 of 3)"
+    "h": "Worksheet/In Book — Lesson 2 (1 of 3)"
    },
    {
     "k": "photo",
     "photo": "ws2_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 2 (2 of 3)"
+    "h": "Worksheet/In Book — Lesson 2 (2 of 3)"
    },
    {
     "k": "photo",
     "photo": "ws2_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 2 (3 of 3)"
+    "h": "Worksheet/In Book — Lesson 2 (3 of 3)"
    },
    {
     "k": "video",
@@ -8404,7 +8415,8 @@ var UNIT = {
     "body": [
      "talk: Read Resource 4 together and highlight the key pull factors. Then match the examples with “Match the reason to the example”.",
      "book: Write a summary paragraph of New Zealand’s main attractions. Copy the notes.",
-     "sheet: Q1 draw the bar graph. Q2 label the blank flow map. Q3 what a thicker arrow means.",
+     "sheetbook: Q1 draw the bar graph. Q3 what a thicker arrow means. In your book: rule two axes (0–60%) and draw four bars.",
+     "sheet: Q2 label the blank flow map.",
      "talk: Check your graph against “Why visitors came, 2025”, then do “Flow map check” together.",
      "watch: Come and find your 100% Pure New Zealand — Tourism New Zealand, about 2 min."
     ],
@@ -8415,28 +8427,28 @@ var UNIT = {
     "photo": "ws3_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 3 (1 of 4)"
+    "h": "Worksheet/In Book — Lesson 3 (1 of 4)"
    },
    {
     "k": "photo",
     "photo": "ws3_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 3 (2 of 4)"
+    "h": "Worksheet/In Book — Lesson 3 (2 of 4)"
    },
    {
     "k": "photo",
     "photo": "ws3_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 3 (3 of 4)"
+    "h": "Worksheet/In Book — Lesson 3 (3 of 4)"
    },
    {
     "k": "photo",
     "photo": "ws3_4",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 3 (4 of 4)"
+    "h": "Worksheet/In Book — Lesson 3 (4 of 4)"
    },
    {
     "k": "review",
@@ -8523,9 +8535,9 @@ var UNIT = {
     "h": "Devices all lesson (ArcGIS)",
     "body": [
      "talk: Work through “Reading big numbers” together.",
-     "sheet: Q1 read, round and size six countries from the spreadsheet.",
+     "sheetbook: Q1 read, round and size six countries from the spreadsheet. In your book: rule up four columns: Country, Visitors, Rounded, Circle size.",
      "site: Log in to ArcGIS Online and build your proportional symbol map, following Resource 5d/5e.",
-     "sheet: Q2 describe the pattern. Q3 your top three countries.",
+     "sheetbook: Q2 describe the pattern. Q3 your top three countries.",
      "talk: Compare your map with “Top ten countries”.",
      "book: Copy the notes, then write three sentences describing the pattern on your map.",
      "watch: Custom Graduated Symbols In ArcGIS Pro and ArcGIS Online — John Nelson Maps (optional, if students get stuck on the key)."
@@ -8547,28 +8559,28 @@ var UNIT = {
     "photo": "ws4_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 4 (1 of 4)"
+    "h": "Worksheet/In Book — Lesson 4 (1 of 4)"
    },
    {
     "k": "photo",
     "photo": "ws4_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 4 (2 of 4)"
+    "h": "Worksheet/In Book — Lesson 4 (2 of 4)"
    },
    {
     "k": "photo",
     "photo": "ws4_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 4 (3 of 4)"
+    "h": "Worksheet/In Book — Lesson 4 (3 of 4)"
    },
    {
     "k": "photo",
     "photo": "ws4_4",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 4 (4 of 4)"
+    "h": "Worksheet/In Book — Lesson 4 (4 of 4)"
    },
    {
     "k": "photo",
@@ -8696,11 +8708,11 @@ var UNIT = {
     "k": "task",
     "h": "Book work first (25 min), then devices (35 min)",
     "body": [
-     "sheet: Q1 photo evidence, as your teacher shows the photos.",
+     "sheetbook: Q1 photo evidence, as your teacher shows the photos. In your book: rule up three columns: Photo, What I can see, Pressure or benefit.",
      "talk: Sort “Good for Waiheke or a pressure?” together.",
      "book: Copy the notes. Write your case study: two positive and two negative impacts, each with an example.",
      "site: Find two local news articles about Waiheke tourism. Log them in Q2.",
-     "sheet: Q3 one negative impact and a local solution.",
+     "sheetbook: Q3 one negative impact and a local solution.",
      "watch: Housing crisis on Waiheke Island leaves workers camping at local parks — 1News."
     ],
     "stage": "You Do"
@@ -8720,14 +8732,14 @@ var UNIT = {
     "photo": "ws5_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 5 (1 of 2)"
+    "h": "Worksheet/In Book — Lesson 5 (1 of 2)"
    },
    {
     "k": "photo",
     "photo": "ws5_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 5 (2 of 2)"
+    "h": "Worksheet/In Book — Lesson 5 (2 of 2)"
    },
    {
     "k": "review",
@@ -8837,7 +8849,7 @@ var UNIT = {
      "site: Resource 7a — complete the response table (Resource 7) for images 4 to 17.",
      "talk: Check the categories with “Social, economic or environmental?”, then “Positive or negative?”.",
      "book: The Resource 7b card sort: colour-code, group, glue in with a key. Copy the notes.",
-     "sheet: Q1 council summary: two problems and solutions. Q2 plan your homework paragraphs.",
+     "sheetbook: Q1 council summary: two problems and solutions. Q2 plan your homework paragraphs. In your book: for Q1 rule up two columns (Problem 1, Problem 2); for Q2 draw a 3 × 3 grid: Economic, Social, Environmental across; Impact, Example, Why down.",
      "watch: Overtourism: Locals priced out, shut out, moved out — DW News."
     ],
     "stage": "You Do"
@@ -8857,14 +8869,14 @@ var UNIT = {
     "photo": "ws6_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 6 (1 of 2)"
+    "h": "Worksheet/In Book — Lesson 6 (1 of 2)"
    },
    {
     "k": "photo",
     "photo": "ws6_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 6 (2 of 2)"
+    "h": "Worksheet/In Book — Lesson 6 (2 of 2)"
    },
    {
     "k": "review",
@@ -8964,7 +8976,7 @@ var UNIT = {
     "h": "Devices all lesson (Writer’s Toolbox)",
     "body": [
      "talk: Read Resource 8 together with “Queenstown’s toolbox”, then “Fix the sentence”.",
-     "sheet: Q1 choose the best strategy and give three reasons. Q2 draft your paragraph.",
+     "sheetbook: Q1 choose the best strategy and give three reasons. Q2 draft your paragraph.",
      "site: Type your paragraph into Writer’s Toolbox and revise it (Q3). Q4 list the words you added.",
      "book: Copy the notes, then write your final paragraph and underline the geography words.",
      "watch: Carbon zero by 2030 in Queenstown Lakes — Destination Think."
@@ -8986,7 +8998,7 @@ var UNIT = {
     "photo": "ws7_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 7"
+    "h": "Worksheet/In Book — Lesson 7"
    },
    {
     "k": "review",
@@ -9085,7 +9097,7 @@ var UNIT = {
      "talk: Sort “Where does each stakeholder stand?” together. Then get your group’s stakeholder card.",
      "site: Prepare your stakeholder’s case for the debate. Fill in Q1.",
      "talk: Hold the debate with “The airport debate”: listen and fill in Q2, then vote and agree conditions in Q3.",
-     "sheet: Q1 our stakeholder. Q2 while you listen. Q3 the class decision.",
+     "sheetbook: Q1 our stakeholder. Q2 while you listen. Q3 the class decision. In your book: for Q2 rule up three columns: Stakeholder, For or against?, Strongest argument.",
      "book: Write your individual conclusion, 150–200 words.",
      "watch: Concern ‘ghost houses’ will turn Queenstown into trainwreck — RNZ."
     ],
@@ -9106,42 +9118,42 @@ var UNIT = {
     "photo": "ws8_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 8 (1 of 6)"
+    "h": "Worksheet/In Book — Lesson 8 (1 of 6)"
    },
    {
     "k": "photo",
     "photo": "ws8_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 8 (2 of 6)"
+    "h": "Worksheet/In Book — Lesson 8 (2 of 6)"
    },
    {
     "k": "photo",
     "photo": "ws8_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 8 (3 of 6)"
+    "h": "Worksheet/In Book — Lesson 8 (3 of 6)"
    },
    {
     "k": "photo",
     "photo": "ws8_4",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 8 (4 of 6)"
+    "h": "Worksheet/In Book — Lesson 8 (4 of 6)"
    },
    {
     "k": "photo",
     "photo": "ws8_5",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 8 (5 of 6)"
+    "h": "Worksheet/In Book — Lesson 8 (5 of 6)"
    },
    {
     "k": "photo",
     "photo": "ws8_6",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 8 (6 of 6)"
+    "h": "Worksheet/In Book — Lesson 8 (6 of 6)"
    },
    {
     "k": "review",
@@ -9276,7 +9288,7 @@ var UNIT = {
     "h": "Devices all lesson · OPTIONAL lesson",
     "body": [
      "talk: Read Resource 11 together with “Where Fiji’s visitors came from”.",
-     "sheet: Q1 the Fiji flow map. Q2 the short- and long-term table.",
+     "sheetbook: Q1 the Fiji flow map. Q2 the short- and long-term table. In your book: for Q2 rule up two columns: Short-term, Long-term.",
      "talk: Check your table with “Short-term or long-term?”.",
      "site: Find evidence for your group’s issue. Then complete the flow diagram in Q3.",
      "book: Copy the notes. Could a tropical storm ever be good for tourism?",
@@ -9299,21 +9311,21 @@ var UNIT = {
     "photo": "ws9_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 9 (1 of 3)"
+    "h": "Worksheet/In Book — Lesson 9 (1 of 3)"
    },
    {
     "k": "photo",
     "photo": "ws9_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 9 (2 of 3)"
+    "h": "Worksheet/In Book — Lesson 9 (2 of 3)"
    },
    {
     "k": "photo",
     "photo": "ws9_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 9 (3 of 3)"
+    "h": "Worksheet/In Book — Lesson 9 (3 of 3)"
    },
    {
     "k": "review",
@@ -9595,8 +9607,8 @@ var UNIT = {
     "h": "Book work first (30 min), then devices (30 min) · AI lesson",
     "body": [
      "talk: Plot January and February together, using “Barcelona’s temperature” and “Barcelona’s rainfall”.",
-     "sheet: Q1 finish the climate graph. Q2 read the data. Q3 the best time to visit. Q4 the summary.",
-     "sheet: Q5 Brain first: your prediction, on paper.",
+     "sheetbook: Q1 finish the climate graph. Q2 read the data. Q3 the best time to visit. Q4 the summary. In your book: rule the axes (months across, temperature 0–30 °C on the left, rainfall 0–100 mm on the right) and copy the summary from the screen.",
+     "sheetbook: Q5 Brain first: your prediction, on paper.",
      "site: AI step in Gemini, then Check it with a news search — follow “AI task: the four steps”. Record both in Q5.",
      "book: Copy the notes. Own it: close the AI and write your final summary of Barcelona’s issues.",
      "watch: Climate graphs: Skills-pod animation — Oxford Education."
@@ -9618,35 +9630,35 @@ var UNIT = {
     "photo": "ws11_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 11 (1 of 5)"
+    "h": "Worksheet/In Book — Lesson 11 (1 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws11_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 11 (2 of 5)"
+    "h": "Worksheet/In Book — Lesson 11 (2 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws11_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 11 (3 of 5)"
+    "h": "Worksheet/In Book — Lesson 11 (3 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws11_4",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 11 (4 of 5)"
+    "h": "Worksheet/In Book — Lesson 11 (4 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws11_5",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 11 (5 of 5)"
+    "h": "Worksheet/In Book — Lesson 11 (5 of 5)"
    },
    {
     "k": "photo",
@@ -9726,9 +9738,9 @@ var UNIT = {
     "h": "Devices all lesson (Google Slides)",
     "body": [
      "talk: Critique the exemplar with “What makes it geographic?”, then “Geographic or not?”.",
-     "sheet: Q1 find the facts. Q2 draft the back of your postcard.",
+     "sheetbook: Q1 find the facts. Q2 draft the back of your postcard. In your book: draw a postcard outline: message on the left, address on the right.",
      "site: Build your two-slide postcard in Google Slides (Resource 17).",
-     "sheet: Q3 gallery walk: read three postcards.",
+     "sheetbook: Q3 gallery walk: read three postcards. In your book: rule up three columns: Whose postcard?, The attraction, One geographic fact.",
      "book: Copy the notes. Write your most geographic sentence and one fact from each postcard you read."
     ],
     "stage": "You Do"
@@ -9748,28 +9760,28 @@ var UNIT = {
     "photo": "ws12_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 12 (1 of 4)"
+    "h": "Worksheet/In Book — Lesson 12 (1 of 4)"
    },
    {
     "k": "photo",
     "photo": "ws12_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 12 (2 of 4)"
+    "h": "Worksheet/In Book — Lesson 12 (2 of 4)"
    },
    {
     "k": "photo",
     "photo": "ws12_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 12 (3 of 4)"
+    "h": "Worksheet/In Book — Lesson 12 (3 of 4)"
    },
    {
     "k": "photo",
     "photo": "ws12_4",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 12 (4 of 4)"
+    "h": "Worksheet/In Book — Lesson 12 (4 of 4)"
    },
    {
     "k": "review",
@@ -9868,7 +9880,7 @@ var UNIT = {
      "sheet: Read the task sheet with your teacher.",
      "talk: Unpack “The marking rubric” together.",
      "site: Set up your presentation in Google Slides and make the title slide.",
-     "sheet: Q2 write three questions for your research.",
+     "sheetbook: Q2 write three questions for your research.",
      "book: Glue in the task sheet. Copy the notes. Write today’s assessment log.",
      "watch: Louvre museum shuts down as staff goes on strike to protest overcrowding — ABC News."
     ],
@@ -9889,35 +9901,35 @@ var UNIT = {
     "photo": "ws13_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 13 (1 of 5)"
+    "h": "Worksheet/In Book — Lesson 13 (1 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws13_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 13 (2 of 5)"
+    "h": "Worksheet/In Book — Lesson 13 (2 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws13_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 13 (3 of 5)"
+    "h": "Worksheet/In Book — Lesson 13 (3 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws13_4",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 13 (4 of 5)"
+    "h": "Worksheet/In Book — Lesson 13 (4 of 5)"
    },
    {
     "k": "photo",
     "photo": "ws13_5",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 13 (5 of 5)"
+    "h": "Worksheet/In Book — Lesson 13 (5 of 5)"
    },
    {
     "k": "review",
@@ -9994,7 +10006,7 @@ var UNIT = {
     "body": [
      "talk: Read “Paris in figures” together.",
      "site: Research Paris’s attractions and visitor numbers. Build slide 3: Attractions.",
-     "sheet: Q1 log the attractions. Q2 log your other facts, each with its source.",
+     "sheetbook: Q1 log the attractions. Q2 log your other facts, each with its source. In your book: rule up four columns (Attraction, Why significant, Visitors a year, Source), then three (Fact, Source, Date).",
      "book: Copy the notes. Write today’s assessment log."
     ],
     "stage": "You Do"
@@ -10014,14 +10026,14 @@ var UNIT = {
     "photo": "ws14_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 14 (1 of 2)"
+    "h": "Worksheet/In Book — Lesson 14 (1 of 2)"
    },
    {
     "k": "photo",
     "photo": "ws14_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 14 (2 of 2)"
+    "h": "Worksheet/In Book — Lesson 14 (2 of 2)"
    },
    {
     "k": "review",
@@ -10078,7 +10090,7 @@ var UNIT = {
     "h": "Devices all lesson · Assessment 3 of 6",
     "body": [
      "talk: Read “Paris attractions” together and agree a title and axis labels.",
-     "sheet: Q1 label the location map with your atlas. Q2 plan your graph. Q3 seasonality.",
+     "sheetbook: Q1 label the location map with your atlas. Q2 plan your graph. Q3 seasonality. In your book: copy the headings and sketch the map of France from the screen.",
      "site: Build slides 2, 4 and 5: location, visitor numbers, seasonality.",
      "book: Copy the notes. Write today’s assessment log."
     ],
@@ -10099,21 +10111,21 @@ var UNIT = {
     "photo": "ws15_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 15 (1 of 3)"
+    "h": "Worksheet/In Book — Lesson 15 (1 of 3)"
    },
    {
     "k": "photo",
     "photo": "ws15_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 15 (2 of 3)"
+    "h": "Worksheet/In Book — Lesson 15 (2 of 3)"
    },
    {
     "k": "photo",
     "photo": "ws15_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 15 (3 of 3)"
+    "h": "Worksheet/In Book — Lesson 15 (3 of 3)"
    },
    {
     "k": "review",
@@ -10190,7 +10202,7 @@ var UNIT = {
     "h": "Devices all lesson · Assessment 4 of 6",
     "body": [
      "talk: Sort “Pressure or response?” together.",
-     "sheet: Q1 impacts (SEE). Q2 two perspectives. Q3 two management strategies.",
+     "sheetbook: Q1 impacts (SEE). Q2 two perspectives. Q3 two management strategies. In your book: rule up three tables, copying the headings from the screen.",
      "site: Build slides 6, 7 and 8: impacts, perspectives, management.",
      "book: Copy the notes. Write today’s assessment log."
     ],
@@ -10211,14 +10223,14 @@ var UNIT = {
     "photo": "ws16_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 16 (1 of 2)"
+    "h": "Worksheet/In Book — Lesson 16 (1 of 2)"
    },
    {
     "k": "photo",
     "photo": "ws16_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 16 (2 of 2)"
+    "h": "Worksheet/In Book — Lesson 16 (2 of 2)"
    },
    {
     "k": "review",
@@ -10284,7 +10296,8 @@ var UNIT = {
     "body": [
      "talk: “Good slide, weak slide” together.",
      "site: Draft slide 9, your judgement. Fix any slide with no visual evidence.",
-     "sheet: Q1 tick off each slide. Q2 check every slide. Q3 your judgement.",
+     "sheet: Q1 tick off each slide.",
+     "sheetbook: Q2 check every slide. Q3 your judgement.",
      "book: Copy the notes. Write your judgement paragraph and today’s assessment log."
     ],
     "stage": "You Do"
@@ -10304,21 +10317,21 @@ var UNIT = {
     "photo": "ws17_1",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 17 (1 of 3)"
+    "h": "Worksheet/In Book — Lesson 17 (1 of 3)"
    },
    {
     "k": "photo",
     "photo": "ws17_2",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 17 (2 of 3)"
+    "h": "Worksheet/In Book — Lesson 17 (2 of 3)"
    },
    {
     "k": "photo",
     "photo": "ws17_3",
     "ws": true,
     "stage": "You Do",
-    "h": "Worksheet — Lesson 17 (3 of 3)"
+    "h": "Worksheet/In Book — Lesson 17 (3 of 3)"
    },
    {
     "k": "review",
@@ -11990,7 +12003,25 @@ var UNIT = {
   "taskSheet": "<div class=\"wsheet\"><div class=\"whead\"><div class=\"wkicker\">Waiheke High School · Year 9 Geography · Tourism</div><h1>Paris presentation — student task sheet</h1></div><p class=\"wintent\"><strong>We are learning:</strong> to research tourism in Paris and present it as a digital presentation, judged with the five progress descriptors.</p><p class=\"wt\"><strong>The task.</strong> Research tourism in Paris, France: its attractions, visitor numbers, the pressures tourism causes (for example housing and crowding at the Louvre) and how Paris manages them. Present it as a Google Slides presentation of about ten slides.</p><table class=\"wtab\"><thead><tr><th style=\"width:6%\">#</th><th style=\"width:22%\">Slide</th><th>What goes on it</th><th style=\"width:10%\">Lesson</th></tr></thead><tbody><tr><td style=\"height:auto;text-align:center\">1</td><td style=\"height:auto\"><strong>Title</strong></td><td style=\"height:auto;font-size:9pt\">Your title, your name, and a photo of Paris.</td><td style=\"height:auto;text-align:center\">14</td></tr><tr><td style=\"height:auto;text-align:center\">2</td><td style=\"height:auto\"><strong>Where is Paris?</strong></td><td style=\"height:auto;font-size:9pt\">A location map: France in Europe, and Paris on the River Seine. Use direction and latitude and longitude.</td><td style=\"height:auto;text-align:center\">15</td></tr><tr><td style=\"height:auto;text-align:center\">3</td><td style=\"height:auto\"><strong>Attractions</strong></td><td style=\"height:auto;font-size:9pt\">At least three attractions, each with a photo and why it is significant.</td><td style=\"height:auto;text-align:center\">14</td></tr><tr><td style=\"height:auto;text-align:center\">4</td><td style=\"height:auto\"><strong>Visitor numbers</strong></td><td style=\"height:auto;font-size:9pt\">A graph or table of visitor figures, with sources and years.</td><td style=\"height:auto;text-align:center\">15</td></tr><tr><td style=\"height:auto;text-align:center\">5</td><td style=\"height:auto\"><strong>Seasonality</strong></td><td style=\"height:auto;font-size:9pt\">When Paris is busiest, and why.</td><td style=\"height:auto;text-align:center\">15</td></tr><tr><td style=\"height:auto;text-align:center\">6</td><td style=\"height:auto\"><strong>Impacts</strong></td><td style=\"height:auto;font-size:9pt\">Positive and negative impacts: social, economic and environmental (SEE).</td><td style=\"height:auto;text-align:center\">16</td></tr><tr><td style=\"height:auto;text-align:center\">7</td><td style=\"height:auto\"><strong>Perspectives</strong></td><td style=\"height:auto;font-size:9pt\">How at least two groups see tourism differently (for example residents and museum staff).</td><td style=\"height:auto;text-align:center\">16</td></tr><tr><td style=\"height:auto;text-align:center\">8</td><td style=\"height:auto\"><strong>Management</strong></td><td style=\"height:auto;font-size:9pt\">At least two strategies Paris uses to manage tourism, and whether they work.</td><td style=\"height:auto;text-align:center\">16</td></tr><tr><td style=\"height:auto;text-align:center\">9</td><td style=\"height:auto\"><strong>My judgement</strong></td><td style=\"height:auto;font-size:9pt\">To what extent is tourism in Paris sustainable? Give reasons.</td><td style=\"height:auto;text-align:center\">17</td></tr><tr><td style=\"height:auto;text-align:center\">10</td><td style=\"height:auto\"><strong>Sources and AI statement</strong></td><td style=\"height:auto;font-size:9pt\">Every source you used, and your completed AI statement.</td><td style=\"height:auto;text-align:center\">18</td></tr></tbody></table><p class=\"wt\" style=\"margin:0\"></p><p class=\"wt\"><strong>AI in this assessment: AI level 2 · AI to plan.</strong> You may use AI to help plan — to suggest what to research or how to order your slides. You may not use it to write your slides. Everything you use from AI must be checked against a real source.<br><strong>Attach this statement to your presentation (your last slide):</strong> What I used AI for · What I checked, and how · What is entirely my own work.</p><p class=\"wt\"><span style=\"display:block;break-before:page;page-break-before:always\"></span><strong>How it is judged.</strong> Your presentation is judged on four criteria using the five progress descriptors: <strong>Emerging, Developing, Consolidating, Proficient and Exceeding</strong>. <strong>Proficient</strong> means you are meeting Year 9 expectations on your own. Aim for Proficient or Exceeding — read across each row to see the next step up.</p><table class=\"wtab rubric5\" style=\"table-layout:fixed;width:100%\"><thead><tr><th style=\"width:15%\">Criterion</th><th style=\"width:17%\">Emerging</th><th style=\"width:17%\">Developing</th><th style=\"width:17%\">Consolidating</th><th style=\"width:17%;background:#fef3c7\">Proficient<br><span style=\"font-weight:400;font-size:7.5pt\">expected standard</span></th><th style=\"width:17%\">Exceeding</th></tr></thead><tbody><tr style=\"break-inside:avoid;page-break-inside:avoid\"><th class=\"wrow\" style=\"width:15%;vertical-align:top;font-size:8.3pt\">Geographic knowledge</th><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">With significant support, names an attraction in Paris and one way tourism affects the city.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">With support, describes some attractions and at least one impact or strategy. Ideas are mostly description and come from one kind of evidence, usually the class notes.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">Explains most of the attractions, impacts and strategies, using some geographic terms accurately. Links between impacts and strategies are starting to show, and the judgement gives a reason. Works with growing independence.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%;background:#fffbeb\">Explains Paris’s main attractions and why they are significant, the positive and negative impacts of tourism (social, economic and environmental) and at least two management strategies. Uses geographic terms (seasonality, infrastructure, stakeholder, sustainable) accurately and reaches a judgement on how sustainable tourism in Paris is, with reasons.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">Does everything at Proficient, and explains how impacts and strategies affect each other, evaluates how well each strategy works, and connects Paris to another place studied (Barcelona, Queenstown or Waiheke).</td></tr><tr style=\"break-inside:avoid;page-break-inside:avoid\"><th class=\"wrow\" style=\"width:15%;vertical-align:top;font-size:8.3pt\">Use of data and maps</th><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">With significant support, includes a map of France or one figure about tourism in Paris.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">With support, includes a map or a graph with some labels, and refers to one set of figures.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">Includes a location map and a graph or table with most of the features (title, labels, source, year), and describes what they show in general terms. Works with growing independence.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%;background:#fffbeb\">Makes a labelled location map of Paris (title, key, direction, latitude and longitude) and a graph or table of visitor numbers with a title, labels, a source and a year. Describes what each one shows, including when Paris is busiest.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">Does everything at Proficient, and uses maps and data as evidence for the judgement: explains a trend or pattern, compares two sources, and comments on how reliable the figures are (who published them, and when).</td></tr><tr style=\"break-inside:avoid;page-break-inside:avoid\"><th class=\"wrow\" style=\"width:15%;vertical-align:top;font-size:8.3pt\">Perspectives</th><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">With significant support, names a group of people affected by tourism in Paris.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">With support, describes one group’s view of tourism, often from a single source.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">Explains two perspectives; the values behind them are partly explained, or one view is more developed than the other.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%;background:#fffbeb\">Explains how at least two groups (for example residents, museum staff, tourists, the city council) see tourism in Paris differently, and the values behind each view.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">Does everything at Proficient, and compares the perspectives fairly, weighs them in the judgement, and links them to how people see tourism on Waiheke or in another place studied.</td></tr><tr style=\"break-inside:avoid;page-break-inside:avoid\"><th class=\"wrow\" style=\"width:15%;vertical-align:top;font-size:8.3pt\">Communication</th><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">With significant support, starts a presentation with a title slide and some information about Paris.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">With support, completes several slides using some of their own words; visual evidence and sources appear on some slides.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">Most slides are clear, in the student’s own words and include visual evidence; most sources are listed; the AI statement is completed.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%;background:#fffbeb\">Presents about ten clear, well-organised slides. Each slide mixes short text in the student’s own words with visual geographic evidence. Every source is listed and the AI statement is complete and honest.</td><td style=\"height:auto;font-size:8.3pt;vertical-align:top;width:17%\">Does everything at Proficient, and shapes the presentation for its audience: every visual is explained in the text, ideas build towards the judgement, and the reliability of sources is evaluated (for example official statistics compared with a blog).</td></tr></tbody></table><p class=\"wt\" style=\"font-size:8.6pt;color:#555;margin:0\">Draft rubric for department moderation — your teacher may change the wording.</p></div>",
   "rubricDoc": "<div class=\"wsheet\"><div class=\"whead\"><div class=\"wkicker\">Waiheke High School · Year 9 Geography · Tourism</div><h1>Paris presentation — marking rubric (five progress descriptors)</h1></div><p class=\"wt\"><strong>How it is judged.</strong> Your presentation is judged on four criteria using the five progress descriptors: <strong>Emerging, Developing, Consolidating, Proficient and Exceeding</strong>. <strong>Proficient</strong> means you are meeting Year 9 expectations on your own. Aim for Proficient or Exceeding — read across each row to see the next step up.</p><table class=\"wtab rubric5\" style=\"table-layout:fixed;width:100%\"><thead><tr><th style=\"width:15%\">Criterion</th><th style=\"width:17%\">Emerging</th><th style=\"width:17%\">Developing</th><th style=\"width:17%\">Consolidating</th><th style=\"width:17%;background:#fef3c7\">Proficient<br><span style=\"font-weight:400;font-size:7.5pt\">expected standard</span></th><th style=\"width:17%\">Exceeding</th></tr></thead><tbody><tr style=\"break-inside:avoid;page-break-inside:avoid\"><th class=\"wrow\" style=\"width:15%;vertical-align:top;font-size:8.3pt\">Geographic knowledge</th><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">With significant support, names an attraction in Paris and one way tourism affects the city.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">With support, describes some attractions and at least one impact or strategy. Ideas are mostly description and come from one kind of evidence, usually the class notes.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">Explains most of the attractions, impacts and strategies, using some geographic terms accurately. Links between impacts and strategies are starting to show, and the judgement gives a reason. Works with growing independence.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%;background:#fffbeb\">Explains Paris’s main attractions and why they are significant, the positive and negative impacts of tourism (social, economic and environmental) and at least two management strategies. Uses geographic terms (seasonality, infrastructure, stakeholder, sustainable) accurately and reaches a judgement on how sustainable tourism in Paris is, with reasons.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">Does everything at Proficient, and explains how impacts and strategies affect each other, evaluates how well each strategy works, and connects Paris to another place studied (Barcelona, Queenstown or Waiheke).</td></tr><tr style=\"break-inside:avoid;page-break-inside:avoid\"><th class=\"wrow\" style=\"width:15%;vertical-align:top;font-size:8.3pt\">Use of data and maps</th><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">With significant support, includes a map of France or one figure about tourism in Paris.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">With support, includes a map or a graph with some labels, and refers to one set of figures.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">Includes a location map and a graph or table with most of the features (title, labels, source, year), and describes what they show in general terms. Works with growing independence.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%;background:#fffbeb\">Makes a labelled location map of Paris (title, key, direction, latitude and longitude) and a graph or table of visitor numbers with a title, labels, a source and a year. Describes what each one shows, including when Paris is busiest.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">Does everything at Proficient, and uses maps and data as evidence for the judgement: explains a trend or pattern, compares two sources, and comments on how reliable the figures are (who published them, and when).</td></tr><tr style=\"break-inside:avoid;page-break-inside:avoid\"><th class=\"wrow\" style=\"width:15%;vertical-align:top;font-size:8.3pt\">Perspectives</th><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">With significant support, names a group of people affected by tourism in Paris.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">With support, describes one group’s view of tourism, often from a single source.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">Explains two perspectives; the values behind them are partly explained, or one view is more developed than the other.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%;background:#fffbeb\">Explains how at least two groups (for example residents, museum staff, tourists, the city council) see tourism in Paris differently, and the values behind each view.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">Does everything at Proficient, and compares the perspectives fairly, weighs them in the judgement, and links them to how people see tourism on Waiheke or in another place studied.</td></tr><tr style=\"break-inside:avoid;page-break-inside:avoid\"><th class=\"wrow\" style=\"width:15%;vertical-align:top;font-size:8.3pt\">Communication</th><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">With significant support, starts a presentation with a title slide and some information about Paris.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">With support, completes several slides using some of their own words; visual evidence and sources appear on some slides.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">Most slides are clear, in the student’s own words and include visual evidence; most sources are listed; the AI statement is completed.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%;background:#fffbeb\">Presents about ten clear, well-organised slides. Each slide mixes short text in the student’s own words with visual geographic evidence. Every source is listed and the AI statement is complete and honest.</td><td style=\"height:auto;font-size:7.8pt;vertical-align:top;width:17%\">Does everything at Proficient, and shapes the presentation for its audience: every visual is explained in the text, ideas build towards the judgement, and the reliability of sources is evaluated (for example official statistics compared with a blog).</td></tr></tbody></table><p class=\"wt\" style=\"font-size:8.6pt;color:#555;margin-top:6px\">Draft rubric for department moderation — your teacher may change the wording.</p></div>",
   "markingSheet": "<div class=\"wsheet\"><div class=\"whead\"><div class=\"wkicker\">Waiheke High School · Year 9 Geography · Tourism — TEACHER ONLY</div><h1>Paris presentation — teacher marking sheet</h1><div class=\"wname\"><span>Student:</span><span class=\"wnl\"></span><span>Date:</span><span class=\"wnl short\"></span></div></div><p class=\"wt\" style=\"background:#f1f5f9;padding:6px 8px;border-radius:4px\"><strong>How to judge.</strong> Choose <strong>one progress descriptor for each criterion</strong>, using the rubric and the evidence in front of you. Then make the <strong>overall teacher judgement</strong>: a best-fit, holistic call across the whole body of evidence — the research booklet and worksheets, the final presentation and class work. It is <strong>not an average</strong> of the four rows: ask which descriptor best describes this student’s work as a whole. Proficient is the expected standard for Year 9.</p><table class=\"wtab\" style=\"table-layout:fixed;width:100%\"><thead><tr><th style=\"width:24%\">Criterion</th><th style=\"width:22%\">Progress descriptor</th><th>Evidence for this choice</th></tr></thead><tbody><tr><th class=\"wrow\" style=\"vertical-align:top\">Geographic knowledge</th><td style=\"height:auto;font-size:8.6pt;line-height:1.35\">☐ Emerging<br>☐ Developing<br>☐ Consolidating<br>☐ Proficient<br>☐ Exceeding</td><td></td></tr><tr><th class=\"wrow\" style=\"vertical-align:top\">Use of data and maps</th><td style=\"height:auto;font-size:8.6pt;line-height:1.35\">☐ Emerging<br>☐ Developing<br>☐ Consolidating<br>☐ Proficient<br>☐ Exceeding</td><td></td></tr><tr><th class=\"wrow\" style=\"vertical-align:top\">Perspectives</th><td style=\"height:auto;font-size:8.6pt;line-height:1.35\">☐ Emerging<br>☐ Developing<br>☐ Consolidating<br>☐ Proficient<br>☐ Exceeding</td><td></td></tr><tr><th class=\"wrow\" style=\"vertical-align:top\">Communication</th><td style=\"height:auto;font-size:8.6pt;line-height:1.35\">☐ Emerging<br>☐ Developing<br>☐ Consolidating<br>☐ Proficient<br>☐ Exceeding</td><td></td></tr><tr><th class=\"wrow\" style=\"vertical-align:top;background:#fef3c7\">Overall teacher judgement<br><span style=\"font-weight:400;font-size:8pt\">best fit across all the evidence — not an average</span></th><td style=\"height:auto;font-size:8.6pt;line-height:1.35;background:#fffbeb\">☐ Emerging<br>☐ Developing<br>☐ Consolidating<br>☐ Proficient<br>☐ Exceeding</td><td style=\"background:#fffbeb\"></td></tr></tbody></table><div class=\"wb\"><div class=\"wlab\">Narrative (1–2 sentences): why this descriptor?</div><div class=\"wl\"></div><div class=\"wl\"></div></div><div class=\"wb\"><div class=\"wlab\">Next learning step (for the student and whānau)</div><div class=\"wl\"></div><div class=\"wl\"></div></div><p class=\"wt\" style=\"margin-top:10px;font-size:9pt\"><strong>Timing.</strong> <em>Mid-year:</em> Consolidating, Proficient or Exceeding means the student is <strong>on track</strong>. <em>End of year:</em> only Proficient or Exceeding means Year 9 <strong>expectations are met</strong>. Every report needs the descriptor, a short narrative and a next learning step.</p><p class=\"wt\" style=\"font-size:8.6pt;color:#555\">Draft rubric wording for department moderation.</p></div>"
- }
+ },
+ "bookOk": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17
+ ]
 };
 
 </script>
